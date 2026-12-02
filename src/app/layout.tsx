@@ -5,7 +5,10 @@ import "./unified-site.css";
 import "./rose-site.css";
 import { Inter } from "next/font/google";
 
+
 import SiteChrome from "../components/SiteChrome";
+
+
 
 
 const sans = Inter({
@@ -13,6 +16,7 @@ const sans = Inter({
   variable: "--font-sans",
   display: "swap",
 });
+
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ukinboundgroundtransport.com"),
@@ -28,11 +32,13 @@ export const metadata: Metadata = {
   },
 };
 
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#214b49",
 };
+
 
 export default function RootLayout({
   children,
@@ -52,6 +58,12 @@ export default function RootLayout({
         }}
       >
         <SiteChrome>{children}</SiteChrome>
+        <script
+          async
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: "146562440e4c456387dd8f287ad4c330" })}
+        />
       </body>
     </html>
   );
