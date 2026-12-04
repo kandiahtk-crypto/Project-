@@ -4,6 +4,17 @@ import styles from "../../uk-coach-tour-planning-beyond-the-landmarks/article.mo
 
 const guides = [
   {
+    "slug": "uk-ireland-coach-ferry-guide",
+    "title": "UK & Ireland Coach Ferry Guide for Tour Operators",
+    "seoTitle": "UK & Ireland Coach Ferry Guide | UK Inbound Ground Transport",
+    "reviewed": "4 December 2026",
+    "dateModified": "2026-12-04",
+    "subtitle": "Irish Sea logistics for multi-day coach programmes",
+    "summary": "Plan a multi-day UK and Ireland coach tour. Compare Irish Sea ferry routes, check group travel documents and budget for luggage, driver rest and accommodation.",
+    "body": "",
+    "sources": []
+  },
+  {
     "slug": "southampton-cruise-group-transfers",
     "title": "Southampton Cruise Port Group Coach Transfers for Tour Operators and DMCs",
     "seoTitle": "Southampton Cruise Port Group Coach Transfers | UKIGT",
@@ -129,7 +140,7 @@ export function generateMetadata({params}: {params: {slug: string}}): Metadata {
 export default function OperationalGuide({params}: {params: {slug: string}}) {
   const guide = guides.find(g => g.slug === params.slug);
   if (!guide) notFound();
-  const structuredData = {"@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.summary, datePublished: guide.slug === "heathrow-group-arrivals" || guide.slug === "london-emissions-coach-access" || guide.slug === "uk-ireland-drivers-hours" ? "2026-11-14" : "2026-11-15", dateModified: guide.dateModified ?? "2026-11-15", author: {"@type": "Organization", name: "UK Inbound Ground Transport"}, mainEntityOfPage: `https://www.ukinboundgroundtransport.com/operational-guides/${guide.slug}`};
+  const structuredData = {"@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.summary, datePublished: guide.slug === "uk-ireland-coach-ferry-guide" ? "2026-12-04" : guide.slug === "heathrow-group-arrivals" || guide.slug === "london-emissions-coach-access" || guide.slug === "uk-ireland-drivers-hours" ? "2026-11-14" : "2026-11-15", dateModified: guide.dateModified ?? "2026-11-15", author: {"@type": "Organization", name: "UK Inbound Ground Transport"}, mainEntityOfPage: `https://www.ukinboundgroundtransport.com/operational-guides/${guide.slug}`};
   return <main className={styles.page}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(structuredData).replace(/</g, "\u003c")}} />
     <header className={styles.hero}>
