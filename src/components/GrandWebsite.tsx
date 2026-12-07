@@ -11,6 +11,9 @@ function addShoreExcursionsLink(html: string, currentPath: string) {
  const link = '<a href="' + shorePath + '/"' + current + '>Shore excursions</a>';
  return html.replace(/(<nav aria-label="(?:Main|Mobile) navigation"[^>]*>)(<a href="\/services\/"[^>]*>Services<\/a>)/g, "$1$2" + link);
 }
+function updateFooterDisclosure(html: string) {
+ return html.replace("© 2026 UK Inbound Ground Transport<br>Transport operated by Evershine Transport Ltd · Company No. 13507458 · VAT No. 388919914", "© 2026 UK Inbound Ground Transport.<br>UK Inbound Ground Transport is a trading name of Evershine Transport Limited, registered in England and Wales.<br>Company Registration No. 13507458 | VAT No. 388919914");
+}
 export default function GrandWebsite({path,children}:{path:string;children:ReactNode}){
  const host=useRef<HTMLDivElement>(null);
  const normalized=path.replace(/\/$/,"")||"/";
@@ -61,5 +64,5 @@ export default function GrandWebsite({path,children}:{path:string;children:React
   }
   return ()=>controller.abort();
  },[normalized]);
- return <div className="grand-website" ref={host} key={normalized}>{page?<div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(page.html,normalized)}}/>:<><div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(before,normalized)}}/><main id="main" className="legacy-content">{children}</main><div dangerouslySetInnerHTML={{__html:after}}/></>}</div>;
+ return <div className="grand-website" ref={host} key={normalized}>{page?<div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(updateFooterDisclosure(page.html),normalized)}}/>:<><div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(before,normalized)}}/><main id="main" className="legacy-content">{children}</main><div dangerouslySetInnerHTML={{__html:updateFooterDisclosure(after)}}/></>}</div>;
 }
