@@ -1,2 +1,2 @@
-export const metadata = {"title": "UK Coach Transport for Tour Operators & DMCs", "description": "UK and Ireland coach transport for tour operators and DMCs. Plan airport transfers, multi-day touring and cruise group movements. Request a tailored trade quote.", "alternates": {"canonical": "/"}};
+export const metadata = {"title": "UK Coach Hire for Tour Operators & DMCs", "description": "Heathrow-based coach hire for tour operators and DMCs across the UK and Ireland. Request a trade quote for multi-day tours and group transfers.", "alternates": {"canonical": "/"}};
 export default function Home(){return null;}
