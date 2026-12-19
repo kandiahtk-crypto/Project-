@@ -2,9 +2,9 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Services",
+  title: "Travel Trade Coach Hire UK & Ireland",
   description:
-    "Premium UK & Ireland ground transport services for tour operators, DMCs and travel planners.",
+    "Coach hire for the travel trade across the UK and Ireland: airport group transfers, multi-day tours, fixed-departure series and cruise port movements.",
   alternates: {
     canonical: "/services",
   },
