@@ -16,6 +16,15 @@ function updateFooterDisclosure(html: string) {
 }
 // Keep the visual template and enquiry flow intact while sharpening trade landing pages.
 function optimiseTradeContent(html: string, currentPath: string) {
+ // Self-hosted, licensed photographs used only in the specified guides.
+ const licensedPhoto = (src: string, alt: string, author: string, source: string, lazy = true, resized = false) =>
+  '<figure style="margin:1.75rem 0;max-width:100%">' +
+  '<img src="' + src + '" alt="' + alt + '" loading="' + (lazy ? 'lazy' : 'eager') + '" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:4/3;max-width:100%;object-fit:contain">' +
+  '<figcaption style="font-size:.78rem;margin-top:.4rem;line-height:1.4">Photo: <a href="' + source + '">' + author + '</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>' + (resized ? ' (resized)' : '') + '</figcaption></figure>';
+ if (currentPath === "/operational-guides/manchester-airport-group-coach-transfers") {
+  const airport = licensedPhoto('/compact-assets/manchester-airport-terminal-2.jpg', 'Exterior of Terminal 2 at Manchester Airport', 'Fatih Renkligil', 'https://commons.wikimedia.org/wiki/File:Terminal_2_Exterior,_Manchester_Airport,_England.jpg', false, true);
+  return html.replace('<h2 id="terminals">', airport + '<h2 id="terminals">');
+ }
  // Photography is intentionally limited to these two existing operational guides.
  if (currentPath === "/operational-guides/heathrow-group-arrivals" || currentPath === "/operational-guides/southampton-cruise-group-transfers") {
   const heathrow = currentPath === "/operational-guides/heathrow-group-arrivals";
@@ -28,7 +37,7 @@ function optimiseTradeContent(html: string, currentPath: string) {
    : photo('/southamption-cruise.jpg', 'Cruise ship, terminal and passenger coaches at Southampton Cruise Port', '4/3', false);
   const coach = photo('/compact-assets/evershine-coach.jpg', 'White Evershine coach beside Tower Bridge in London', '4/3');
   const destination = heathrow
-   ? photo('/compact-assets/windsor.webp', 'Windsor Castle viewed along the Long Walk', '3/2', true, '494px')
+   ? licensedPhoto('/compact-assets/windsor-castle-aerial.jpg', 'Aerial view of Windsor Castle, the River Thames and surrounding parkland', 'AndyScott', 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Windsor_Castle.jpg')
    : photo('/compact-assets/london.jpg', 'London skyline, River Thames and Tower Bridge', '3/2');
   return html
    .replace('<h2 id="section-0">', gateway + '<h2 id="section-0">')
