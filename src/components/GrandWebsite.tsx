@@ -14,6 +14,35 @@ function addShoreExcursionsLink(html: string, currentPath: string) {
 function updateFooterDisclosure(html: string) {
  return html.replace("© 2026 UK Inbound Ground Transport<br>Transport operated by Evershine Transport Ltd · Company No. 13507458 · VAT No. 388919914", "© 2026 UK Inbound Ground Transport.<br>UK Inbound Ground Transport is a trading name of Evershine Transport Limited, registered in England and Wales.<br>Company Registration No. 13507458 | VAT No. 388919914");
 }
+// Keep the visual template and enquiry flow intact while sharpening trade landing pages.
+function optimiseTradeContent(html: string, currentPath: string) {
+ if (currentPath === "/") {
+  const organisationId = "https://www.ukinboundgroundtransport.com/#organisation";
+  const structuredData = {
+   "@context": "https://schema.org",
+   "@graph": [
+    {"@type": "Organization", "@id": organisationId, name: "UK Inbound Ground Transport", legalName: "Evershine Transport Limited", url: "https://www.ukinboundgroundtransport.com/", description: "Heathrow-based coach transport for tour operators and destination management companies across the UK and Ireland.", email: "info@ukinboundgroundtransport.com", telephone: "+442030264220", areaServed: [{"@type": "Country", name: "United Kingdom"}, {"@type": "Country", name: "Ireland"}]},
+    {"@type": "WebSite", "@id": "https://www.ukinboundgroundtransport.com/#website", url: "https://www.ukinboundgroundtransport.com/", name: "UK Inbound Ground Transport", publisher: {"@id": organisationId}, inLanguage: "en-GB"}
+   ]
+  };
+  return html
+   .replace('<h1>Great programmes.<br><em>Seamless movements.</em></h1>', '<h1>UK &amp; Ireland coach hire<br><em>for tour operators &amp; DMCs.</em></h1>')
+   .replace('<p>UK & Ireland coach transport for tour operators and DMCs.<br class="desktop-only"> From the first airport arrival to the final hotel departure.</p>', '<p>Great programmes. Seamless movements.<br class="desktop-only"> Airport transfers, multi-day touring and cruise group movements.</p>')
+   .replace('Explore our services <span', 'Explore travel trade services <span')
+   .replace('<main id="main">', '<main id="main"><script type="application/ld+json">' + JSON.stringify(structuredData) + '</script>');
+ }
+ if (currentPath === "/services") {
+  return html
+   .replace('<h1>The transport behind<br><em>your next programme.</em></h1>', '<h1>Travel trade coach hire<br><em>across the UK &amp; Ireland.</em></h1>')
+   .replace('From a single arrival to a multi-day series. Start with the movement you need, then let’s work through the details.', 'Coach hire for tour operators and destination management companies, from a single airport arrival to a multi-day touring series.');
+ }
+ if (currentPath === "/services/uk-ireland-touring") {
+  return html
+   .replace('<h1>A transport plan for the whole journey.</h1>', '<h1>Multi-day coach hire across the UK &amp; Ireland</h1>')
+   .replace('Read the related operational guide →', 'UK &amp; Ireland drivers’ hours planning guide →');
+ }
+ return html;
+}
 export default function GrandWebsite({path,children}:{path:string;children:ReactNode}){
  const host=useRef<HTMLDivElement>(null);
  const normalized=path.replace(/\/$/,"")||"/";
@@ -64,5 +93,5 @@ export default function GrandWebsite({path,children}:{path:string;children:React
   }
   return ()=>controller.abort();
  },[normalized]);
- return <div className="grand-website" ref={host} key={normalized}>{page?<div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(updateFooterDisclosure(page.html),normalized)}}/>:<><div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(before,normalized)}}/><main id="main" className="legacy-content">{children}</main><div dangerouslySetInnerHTML={{__html:updateFooterDisclosure(after)}}/></>}</div>;
+ return <div className="grand-website" ref={host} key={normalized}>{page?<div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(updateFooterDisclosure(optimiseTradeContent(page.html,normalized)),normalized)}}/>:<><div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(before,normalized)}}/><main id="main" className="legacy-content">{children}</main><div dangerouslySetInnerHTML={{__html:updateFooterDisclosure(after)}}/></>}</div>;
 }
