@@ -16,6 +16,25 @@ function updateFooterDisclosure(html: string) {
 }
 // Keep the visual template and enquiry flow intact while sharpening trade landing pages.
 function optimiseTradeContent(html: string, currentPath: string) {
+ // Photography is intentionally limited to these two existing operational guides.
+ if (currentPath === "/operational-guides/heathrow-group-arrivals" || currentPath === "/operational-guides/southampton-cruise-group-transfers") {
+  const heathrow = currentPath === "/operational-guides/heathrow-group-arrivals";
+  const photo = (src: string, alt: string, ratio: string, lazy = true, maxWidth = "100%") =>
+   '<figure style="margin:1.75rem 0;max-width:' + maxWidth + '">' +
+   '<img src="' + src + '" alt="' + alt + '" loading="' + (lazy ? 'lazy' : 'eager') + '" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:auto ' + ratio + ';max-width:100%;object-fit:contain">' +
+   '</figure>';
+  const gateway = heathrow
+   ? photo('/heathrow-terminal.png', 'Heathrow International Airport terminal frontage', '16/9', false)
+   : photo('/southamption-cruise.jpg', 'Cruise ship, terminal and passenger coaches at Southampton Cruise Port', '4/3', false);
+  const coach = photo('/compact-assets/evershine-coach.jpg', 'White Evershine coach beside Tower Bridge in London', '4/3');
+  const destination = heathrow
+   ? photo('/compact-assets/windsor.webp', 'Windsor Castle viewed along the Long Walk', '3/2', true, '494px')
+   : photo('/compact-assets/london.jpg', 'London skyline, River Thames and Tower Bridge', '3/2');
+  return html
+   .replace('<h2 id="section-0">', gateway + '<h2 id="section-0">')
+   .replace('<h2 id="section-3">', coach + '<h2 id="section-3">')
+   .replace('<h2 id="section-4">', destination + '<h2 id="section-4">');
+ }
  if (currentPath === "/") {
   const organisationId = "https://www.ukinboundgroundtransport.com/#organisation";
   const structuredData = {
