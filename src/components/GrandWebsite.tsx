@@ -64,6 +64,26 @@ function optimiseTradeContent(html: string, currentPath: string) {
    .replace('<h1>The transport behind<br><em>your next programme.</em></h1>', '<h1>Travel trade coach hire<br><em>across the UK &amp; Ireland.</em></h1>')
    .replace('From a single arrival to a multi-day series. Start with the movement you need, then let’s work through the details.', 'Coach hire for tour operators and destination management companies, from a single airport arrival to a multi-day touring series.');
  }
+ const tradeServices: Record<string, {name: string; guide: string; label: string}> = {
+  "/services/airport-transfers": {name: "Airport coach transfers for tour operators and DMCs", guide: "heathrow-group-arrivals", label: "Heathrow group arrivals guide"},
+  "/services/cruise-transfers": {name: "Southampton and Dover cruise port coach transfers", guide: "southampton-cruise-group-transfers", label: "Southampton cruise transfer guide"},
+  "/services/uk-ireland-touring": {name: "Multi-day coach hire across the UK and Ireland", guide: "scottish-highlands-coach-tour-planning", label: "Scottish Highlands coach touring guide"},
+ };
+ const servicePage = tradeServices[currentPath];
+ if (servicePage) {
+  const origin = "https://www.ukinboundgroundtransport.com";
+  const url = origin + currentPath;
+  const serviceData = {
+   "@context": "https://schema.org", "@type": "Service", "@id": url + "#service",
+   url, name: servicePage.name,
+   provider: {"@type": "Organization", "@id": origin + "/#organisation", name: "UK Inbound Ground Transport"},
+   audience: {"@type": "BusinessAudience", audienceType: "Tour operators and destination management companies"}
+  };
+  const guidePath = "/operational-guides/" + servicePage.guide;
+  html = html
+   .replace(guidePath + '/">Read the operational guide ', guidePath + '">' + servicePage.label + ' ')
+   .replace('<main id="main">', '<main id="main"><script type="application/ld+json">' + JSON.stringify(serviceData) + '</script>');
+ }
  if (currentPath === "/services/uk-ireland-touring") {
   return html
    .replace('<h1>A transport plan for the whole journey.</h1>', '<h1>Multi-day coach hire across the UK &amp; Ireland</h1>')
