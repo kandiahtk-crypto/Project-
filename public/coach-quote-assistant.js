@@ -3,6 +3,9 @@
   if (customElements.get(tagName)) return;
   const fields = ['dates', 'pax', 'route', 'luggage', 'email'];
   const recipient = 'info@ukinboundgroundtransport.com';
+  const calendarDateFormat = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  });
   const cambridgeBenchmark = {
     url: 'https://heathrowairportcoaches.co.uk/heathrow-to-cambridge-group-transfers/',
     mid: { typical: 730, low: 580, high: 880 },
@@ -12,7 +15,7 @@
   title:'Get a Coach Quote', welcome:'Welcome to UK Inbound Ground Transport! How can we help with your group’s trip? Ask about coach hire, airport transfers or touring, or tell us what you’re planning and we’ll help you put together a quote request.',
   example:'12 April 2027, 26 passengers, Heathrow T5 to Bath via Windsor, 26 suitcases',
   labels:['Travel dates','Passengers','Pickup and route','Luggage','Work email'],
-  ask:['What dates or month are you planning to travel?','How many passengers are travelling, including any tour leader?','Where should we pick up and drop off? Include any stops or return legs.','How many suitcases and cabin bags are you expecting? An estimate is fine.','What work email should our team use to reply?'],
+  ask:['Choose a travel date from the calendar below, or type a month or date range.','How many passengers are travelling, including any tour leader?','Where should we pick up and drop off? Include any stops or return legs.','How many suitcases and cabin bags are you expecting? An estimate is fine.','What work email should our team use to reply?'],
   send:'Send', placeholder:'Tell us about your trip', preview:'Your enquiry', review:'Review the details below. You can edit them before opening your email app.',
   open:'Open email draft', reset:'Start again', emailHint:'Review and send the draft from your email app.', invalid:'Please enter a valid email address.',
   confirm:'Details saved.', editHint:'Update any field below or send the corrected details in the chat.',
@@ -110,6 +113,7 @@
     .review { background:#fff; padding:.75rem; border:1px solid #ded7c8; border-radius:.6rem; margin-top:.65rem }
     .review label { display:block; font-size:.78rem; font-weight:650; margin-top:.4rem }
     .review input { display:block; width:100%; padding:.3rem .45rem; margin-top:.15rem }
+    .review input[type=date] { min-height:2.75rem; font-size:1rem; color-scheme:light }
     .review p { font-size:.82rem; margin:.25rem 0 }
     form { display:flex; gap:.4rem; padding:.65rem; border-top:1px solid #e1dcd0 }
     input { color:#0b1f3a; border:1px solid #a9a399; border-radius:.35rem; min-width:0 }
@@ -158,11 +162,23 @@
         input.dir = 'auto';
         input.addEventListener('input', () => {
           this.details[field] = input.value.trim();
+          if (field === 'dates') this.syncCalendar();
           this.refreshDraft();
         });
         label.append(caption, input);
         this.controls.set(field, {caption,input});
         this.review.querySelector('.fields').append(label);
+        if (field === 'dates') {
+          input.placeholder = 'Date range or approximate month';
+          const calendarLabel = document.createElement('label');
+          calendarLabel.textContent = 'Choose an exact date';
+          this.calendar = document.createElement('input');
+          this.calendar.type = 'date';
+          this.calendar.max = '9999-12-31';
+          this.calendar.addEventListener('change', () => this.chooseDate());
+          calendarLabel.append(this.calendar);
+          this.review.querySelector('.fields').append(calendarLabel);
+        }
       }
       this.launcher.addEventListener('click', () => this.toggle(this.panel.hidden));
       this.root.querySelector('.close').addEventListener('click', () => this.toggle(false));
@@ -262,6 +278,31 @@
       this.updateReview();
       const missing = this.missing();
       this.say(missing ? this.copy.ask[fields.indexOf(missing)] : this.copy.editHint);
+      if (missing === 'dates') this.calendar.scrollIntoView({block:'nearest'});
+    }
+    chooseDate() {
+      const expectedDate = this.missing() === 'dates';
+      const selected = this.calendar.value;
+      const previousSelection = this.calendarSelection;
+      this.calendarSelection = selected;
+      if (selected) {
+        this.details.dates = calendarDateFormat.format(new Date(selected + 'T00:00:00Z'));
+      } else if (previousSelection && (this.details.dates === previousSelection ||
+          this.details.dates === calendarDateFormat.format(new Date(previousSelection + 'T00:00:00Z')))) {
+        delete this.details.dates;
+      }
+      if (expectedDate && selected) this.promptForQuote();
+      else this.updateReview();
+    }
+    syncCalendar() {
+      const dates = this.details.dates || '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dates)) {
+        this.calendar.value = dates;
+      } else if (!this.calendarSelection || dates !== calendarDateFormat.format(
+          new Date(this.calendarSelection + 'T00:00:00Z'))) {
+        this.calendar.value = '';
+      }
+      this.calendarSelection = this.calendar.value;
     }
     showEstimate(force = false) {
       const {route, pax} = this.details;
@@ -335,6 +376,7 @@
         caption.textContent = this.copy.labels[index];
         input.value = this.details[field] || '';
       });
+      this.syncCalendar();
       this.refreshDraft();
     }
     refreshDraft() {
