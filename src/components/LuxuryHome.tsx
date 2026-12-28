@@ -115,7 +115,7 @@ export default function LuxuryHome() {
         <section className={`${styles.section} ${styles.operator}`} id="approach" aria-labelledby="approach-title">
           <div className={`${styles.shell} ${styles["operator-grid"]}`}>
             <figure>
-              <img src="/compact-assets/evershine-coach.jpg" alt="Evershine Transport coach near Tower Bridge in London" loading="lazy" />
+              <img src="/compact-assets/evershine-executive-coach.webp" alt="White Evershine Transport executive coach" loading="lazy" style={{ objectPosition: "left center" }} />
             </figure>
             <div className={styles["operator-copy"]}>
               <p className={styles.eyebrow}>Our approach</p>
