@@ -12,9 +12,9 @@
   }
   .home *,.home *::before,.home *::after { box-sizing:border-box }
   .home { margin:0; color:var(--ink); background:var(--ivory); font:16px/1.6 var(--sans) }
-  .home h1,.home h2,.home h3,.home p,.home figure { margin:0 }
-  .home a { color:inherit }
-  .home img { display:block; width:100%; height:100%; object-fit:cover }
+  .home > main :is(h1,h2,h3,p,figure), .home .foot p { margin:0 }
+  .home :where(a) { color:inherit }
+  .home > main img { display:block; width:100%; height:100%; object-fit:cover }
   .home button,.home a { -webkit-tap-highlight-color:transparent }
   .home :where(a,button):focus-visible { outline:2px solid #967745; outline-offset:5px }
   .home .shell { width:min(1320px,calc(100% - 112px)); margin-inline:auto }
@@ -40,10 +40,10 @@
   .home .hero-inner { padding-block:5rem 5.3rem }
   .home .eyebrow { font-size:.71rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; line-height:1.5 }
   .home .hero .eyebrow { color:#ead9b6 }
-  .home h1,.home h2,.home h3 { font:400 1rem/1.02 var(--serif); letter-spacing:-.047em }
-  .home h1 { margin:.7rem 0 1.25rem; max-width:780px; font-size:clamp(3.65rem,7.9vw,7.8rem); line-height:.93 }
-  .home h1 em { font-weight:400; color:#ead9b6 }
-  .home h1 span { display:block }
+  .home > main h1,.home > main h2,.home > main h3 { font:400 1rem/1.02 var(--serif); letter-spacing:-.047em }
+  .home > main h1 { margin:.7rem 0 1.25rem; max-width:780px; font-size:clamp(3.65rem,7.9vw,7.8rem); line-height:.93 }
+  .home > main h1 em { font-weight:400; color:#ead9b6 }
+  .home > main h1 span { display:block }
   .home .hero-intro { max-width:30rem; color:#f0ede5; font-size:clamp(1rem,1.6vw,1.15rem) }
   .home .hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1.55rem; margin-top:1.8rem }
   .home .primary-action { background:#e3d1a9; color:#20231e; border-color:#e3d1a9 }
@@ -103,7 +103,7 @@
     .home .hero-media img { object-position:46% 65% }
     .home .hero::before { background:linear-gradient(0deg,rgba(10,20,19,.95),rgba(10,20,19,.48) 63%,rgba(10,20,19,.18)) }
     .home .hero-inner { padding-block:3rem 3.4rem }
-    .home h1 { font-size:clamp(3.4rem,12.25vw,5.2rem) }
+    .home > main h1 { font-size:clamp(3.4rem,12.25vw,5.2rem) }
     .home .hero-actions { gap:1rem 1.15rem }
     .home .service-grid,.home .operator-grid { grid-template-columns:1fr }
     .home .service-grid { gap:1.7rem }
@@ -114,4 +114,74 @@
   .home .mobile-enquiry { display:none }
   @media(max-width:920px) {
   .home .navigation[data-open] .mobile-enquiry { display:block }
+}
+
+
+.inner {
+  --cream: var(--ivory);
+  --dark: var(--forest);
+  min-height: 100dvh;
+}
+
+.inner :global(.grand-website) {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.inner :global(.grand-website) :is(h1,h2,h3) {
+  font-family: var(--serif);
+  letter-spacing: -.045em;
+}
+
+.inner :global(.grand-website) :is(h1,h2,h3) em {
+  color: #4b5b49;
+}
+
+.inner :global(.grand-website) h1 {
+  overflow-wrap: break-word;
+}
+
+.inner :global(.grand-website) :is(:global(.page-intro),:global(.article-head),:global(.detail-hero)) h1 {
+  font-size: clamp(2.85rem, 6.4vw, 6rem);
+  line-height: .99;
+}
+
+.inner :global(.grand-website) :is(:global(.page-intro),:global(.article-head),:global(.detail-hero)) {
+  padding-top: clamp(2.9rem, 7vw, 6rem);
+}
+
+.inner :global(.grand-website) :is(:global(.eyebrow), :global(.back-link), :global(.article-meta)) {
+  color: #625234;
+}
+
+.inner :global(.grand-website) :is(:global(.destination-card), :global(.service-card), :global(.guide-card), :global(.quote-panel), :global(.related-note)) {
+  border-color: var(--line);
+  background-color: var(--paper);
+}
+
+.inner :global(.grand-website) :global(.button):not(:global(.secondary)) {
+  background: var(--forest);
+  color: var(--paper);
+  border-color: var(--forest);
+}
+
+.inner :global(.grand-website) :global(.button):not(:global(.secondary)):hover {
+  background: #2d4036;
+}
+
+.inner :global(.grand-website) :global(.button):global(.secondary) {
+  background: transparent;
+  color: var(--forest);
+  border-color: var(--line);
+}
+
+.inner :global(.grand-website) :global(.form-steps) :global(.active) {
+  border-color: #a48b60;
+}
+
+@media (max-width: 620px) {
+  .inner :global(.grand-website) :is(:global(.page-intro), :global(.article-head), :global(.detail-hero)) h1 {
+    font-size: clamp(2.8rem, 10vw, 4rem);
+  }
 }

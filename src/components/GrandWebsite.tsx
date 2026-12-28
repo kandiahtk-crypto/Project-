@@ -2,18 +2,6 @@
 import {useEffect,useRef,type ReactNode} from "react";
 import pageData from "./GrandPages.json";
 const pages=pageData as Record<string,{html:string;title:string;description:string}>;
-const home=pages["/"].html;
-const before=home.slice(0,home.indexOf('<main id="main">'));
-const after=home.slice(home.lastIndexOf('</main>')+7);
-function addShoreExcursionsLink(html: string, currentPath: string) {
- const shorePath = "/private-cruise-shore-excursions";
- const current = currentPath === shorePath ? ' aria-current="page"' : "";
- const link = '<a href="' + shorePath + '/"' + current + '>Shore excursions</a>';
- return html.replace(/(<nav aria-label="(?:Main|Mobile) navigation"[^>]*>)(<a href="\/services\/"[^>]*>Services<\/a>)/g, "$1$2" + link);
-}
-function updateFooterDisclosure(html: string) {
- return html.replace("© 2026 UK Inbound Ground Transport<br>Transport operated by Evershine Transport Ltd · Company No. 13507458 · VAT No. 388919914", "© 2026 UK Inbound Ground Transport.<br>UK Inbound Ground Transport is a trading name of Evershine Transport Limited, registered in England and Wales.<br>Company Registration No. 13507458 | VAT No. 388919914");
-}
 // Keep the visual template and enquiry flow intact while sharpening trade landing pages.
 function optimiseTradeContent(html: string, currentPath: string) {
  // Self-hosted, licensed photographs used only in the specified guides.
@@ -95,13 +83,10 @@ export default function GrandWebsite({path,children}:{path:string;children:React
  const host=useRef<HTMLDivElement>(null);
  const normalized=path.replace(/\/$/,"")||"/";
  const page=pages[normalized];
+ const content = page && optimiseTradeContent(page.html, normalized).match(/<main\b[\s\S]*<\/main>/i)?.[0];
  useEffect(()=>{
   const root=host.current;if(!root)return;
   const controller=new AbortController();const signal=controller.signal;
-  const menu=root.querySelector<HTMLDetailsElement>('.mobile-menu');
-  menu?.addEventListener('click',e=>{if((e.target as Element).closest('a'))menu.open=false},{signal});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.open){menu.open=false;menu.querySelector<HTMLElement>('summary')?.focus()}},{signal});
-  document.addEventListener('click',e=>{if(menu?.open&&!menu.contains(e.target as Node))menu.open=false},{signal});
   const search=root.querySelector<HTMLInputElement>('#guide-search');
   search?.addEventListener('input',()=>{let shown=0;const q=search.value.trim().toLocaleLowerCase();root.querySelectorAll<HTMLElement>('.guide-card').forEach(card=>{card.hidden=!card.textContent?.toLocaleLowerCase().includes(q);if(!card.hidden)shown++});const count=root.querySelector('#guide-count'),empty=root.querySelector<HTMLElement>('#no-guides');if(count)count.textContent=`${shown} guide${shown===1?'':'s'}`;if(empty)empty.hidden=shown!==0},{signal});
   const form=root.querySelector<HTMLFormElement>('#enquiry-form');
@@ -141,5 +126,11 @@ export default function GrandWebsite({path,children}:{path:string;children:React
   }
   return ()=>controller.abort();
  },[normalized]);
- return <div className="grand-website" ref={host} key={normalized}>{page?<div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(updateFooterDisclosure(optimiseTradeContent(page.html,normalized)),normalized)}}/>:<><div dangerouslySetInnerHTML={{__html:addShoreExcursionsLink(before,normalized)}}/><main id="main" className="legacy-content">{children}</main><div dangerouslySetInnerHTML={{__html:updateFooterDisclosure(after)}}/></>}</div>;
+ return (
+  <div className="grand-website" ref={host} key={normalized}>
+   {content
+    ? <div dangerouslySetInnerHTML={{ __html: content }} />
+    : <main id="main" className="legacy-content">{children}</main>}
+  </div>
+ );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import styles from "./LuxuryHome.module.css";
 
 const quotePath = "/request-a-quote/";
@@ -28,12 +28,12 @@ const services = [
   },
 ];
 
-export default function LuxuryHome() {
+export function LuxuryChrome({ children, isHome = false }: { children: ReactNode; isHome?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   return (
-    <div className={styles.home} onKeyDown={(event) => {
+    <div className={isHome ? styles.home : `${styles.home} ${styles.inner}`} onKeyDown={(event) => {
       if (event.key === "Escape" && menuOpen) {
         setMenuOpen(false);
         menuButton.current?.focus();
@@ -55,10 +55,10 @@ export default function LuxuryHome() {
               if ((event.target as Element).closest("a")) setMenuOpen(false);
             }}
           >
-            <a href="#services">Services</a>
+            <a href={isHome ? "#services" : "/services/"}>Services</a>
             <a href="/private-cruise-shore-excursions/">Shore excursions</a>
             <a href="/destinations/">Destinations</a>
-            <a href="#approach">Our approach</a>
+            <a href={isHome ? "#approach" : "/about/"}>Our approach</a>
             <a href="/operational-guides/">Operational guides</a>
             <a className={styles["mobile-enquiry"]} href={quotePath}>Trade enquiry</a>
           </nav>
@@ -75,6 +75,30 @@ export default function LuxuryHome() {
           </button>
         </div>
       </header>
+      {children}
+      <footer className={styles.foot}>
+        <div className={styles.shell}>
+          <div>
+            <strong>UK Inbound Ground Transport</strong>
+            <p>A trading name of Evershine Transport Limited, registered in England and Wales.</p>
+            <p>Company registration no. 13507458 · VAT no. 388919914</p>
+          </div>
+          <a href="mailto:info@ukinboundgroundtransport.com">info@ukinboundgroundtransport.com</a>
+          <div className={styles["foot-legal"]}>
+            <a href="/markets">International markets</a>
+            <a href="/privacy-policy">Privacy</a>
+            <a href="/terms-and-conditions">Terms</a>
+            <a href="/itinerary-builder">Itinerary builder</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default function LuxuryHome() {
+  return (
+    <LuxuryChrome isHome>
       <main id="main">
         <section className={styles.hero} aria-labelledby="headline">
           <figure className={styles["hero-media"]}>
@@ -135,21 +159,6 @@ export default function LuxuryHome() {
           </div>
         </section>
       </main>
-      <footer className={styles.foot}>
-        <div className={styles.shell}>
-          <div>
-            <strong>UK Inbound Ground Transport</strong>
-            <p>A trading name of Evershine Transport Limited.</p>
-          </div>
-          <a href="mailto:info@ukinboundgroundtransport.com">info@ukinboundgroundtransport.com</a>
-          <div className={styles["foot-legal"]}>
-            <a href="/markets">International markets</a>
-            <a href="/privacy-policy">Privacy</a>
-            <a href="/terms-and-conditions">Terms</a>
-            <a href="/itinerary-builder">Itinerary builder</a>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </LuxuryChrome>
   );
 }
