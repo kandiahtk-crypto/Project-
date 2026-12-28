@@ -1,0 +1,155 @@
+"use client";
+
+import { useRef, useState } from "react";
+import styles from "./LuxuryHome.module.css";
+
+const quotePath = "/request-a-quote/";
+const services = [
+  {
+    href: "/services/airport-transfers/",
+    image: "/heathrow-terminal.png",
+    heading: "Airport & city transfers",
+    description: "Heathrow arrivals, hotel transfers and onward travel, coordinated around your group’s flight.",
+    link: "View airport transfers",
+  },
+  {
+    href: "/services/uk-ireland-touring/",
+    image: "/compact-assets/glencoe.webp",
+    heading: "UK & Ireland touring",
+    description: "Multi-day coach circuits and touring series, with planned stops and realistic driving schedules.",
+    link: "View private touring",
+  },
+  {
+    href: "/services/cruise-transfers/",
+    image: "/southamption-cruise.jpg",
+    heading: "Cruise & port transfers",
+    description: "Southampton and Dover group movements, including terminal pickup and onward connections.",
+    link: "View port transfers",
+  },
+];
+
+export default function LuxuryHome() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className={styles.home} onKeyDown={(event) => {
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }}>
+      <a className={styles.skip} href="#main">Skip to content</a>
+      <header className={styles.topbar}>
+        <div className={`${styles.shell} ${styles["bar-inner"]}`}>
+          <a className={styles.brand} href="/" aria-label="UK Inbound Ground Transport home">
+            <span className={styles["brand-seal"]} aria-hidden="true">UK</span>
+            <span className={styles["brand-name"]}><span>UK Inbound</span><span>Ground Transport</span></span>
+          </a>
+          <nav
+            className={styles.navigation}
+            id="navigation"
+            aria-label="Main navigation"
+            data-open={menuOpen ? "" : undefined}
+            onClick={(event) => {
+              if ((event.target as Element).closest("a")) setMenuOpen(false);
+            }}
+          >
+            <a href="#services">Services</a>
+            <a href="/private-cruise-shore-excursions/">Shore excursions</a>
+            <a href="/destinations/">Destinations</a>
+            <a href="#approach">Our approach</a>
+            <a href="/operational-guides/">Operational guides</a>
+            <a className={styles["mobile-enquiry"]} href={quotePath}>Trade enquiry</a>
+          </nav>
+          <a className={`${styles.button} ${styles["nav-enquiry"]}`} href={quotePath}>Trade enquiry</a>
+          <button
+            className={styles["menu-toggle"]}
+            ref={menuButton}
+            type="button"
+            aria-controls="navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            Menu
+          </button>
+        </div>
+      </header>
+      <main id="main">
+        <section className={styles.hero} aria-labelledby="headline">
+          <figure className={styles["hero-media"]}>
+            <img src="/compact-assets/london.jpg" alt="Tower Bridge and the River Thames viewed from above at dusk" loading="eager" />
+          </figure>
+          <div className={`${styles.shell} ${styles["hero-inner"]}`}>
+            <p className={styles.eyebrow}>Private coach hire for the travel trade</p>
+            <h1 id="headline"><span>Britain &amp; Ireland,</span><em>beautifully connected.</em></h1>
+            <p className={styles["hero-intro"]}>Heathrow-based ground transport for tour operators and DMCs. Airport arrivals, private touring and cruise transfers planned around your groups.</p>
+            <div className={styles["hero-actions"]}>
+              <a className={`${styles.button} ${styles["primary-action"]}`} href={quotePath}>Discuss your programme</a>
+              <a className={styles["text-link"]} href="#services">Explore our services</a>
+            </div>
+          </div>
+        </section>
+        <div className={styles.coverage}>
+          <div className={styles.shell}>
+            <span className={styles.eyebrow}>Airport and cruise gateways</span>
+            <p>Heathrow · Gatwick · Manchester · Edinburgh · Southampton · Dover</p>
+          </div>
+        </div>
+        <section className={`${styles.section} ${styles.shell}`} id="services" aria-labelledby="services-title">
+          <div className={styles["section-head"]}>
+            <h2 id="services-title">Ground transport services</h2>
+            <p>From one airport collection to a series of touring departures, we plan the coach, timings and luggage around your itinerary.</p>
+          </div>
+          <div className={styles["service-grid"]}>
+            {services.map((service) => (
+              <a className={styles.service} href={service.href} key={service.href}>
+                <figure><img src={service.image} alt="" loading="lazy" /></figure>
+                <h3>{service.heading}</h3>
+                <p>{service.description}</p>
+                <span className={styles["text-link"]}>{service.link}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+        <section className={`${styles.section} ${styles.operator}`} id="approach" aria-labelledby="approach-title">
+          <div className={`${styles.shell} ${styles["operator-grid"]}`}>
+            <figure>
+              <img src="/compact-assets/evershine-coach.jpg" alt="Evershine Transport coach near Tower Bridge in London" loading="lazy" />
+            </figure>
+            <div className={styles["operator-copy"]}>
+              <p className={styles.eyebrow}>Our approach</p>
+              <h2 id="approach-title">Planning before the wheels turn.</h2>
+              <p>We review coach access, luggage capacity and pickup timings against your programme. From the first brief, your team knows what’s included and which details still need confirming.</p>
+              <a className={styles["text-link"]} href="/about/">Meet your ground transport partner</a>
+            </div>
+          </div>
+        </section>
+        <section className={`${styles.section} ${styles["route-section"]}`} aria-labelledby="trade-title">
+          <div className={`${styles.shell} ${styles["route-grid"]}`}>
+            <h2 id="trade-title">Let’s plan your next movement.</h2>
+            <div>
+              <p>Send your dates, group size and itinerary. We’ll review the route and vehicle requirements with you.</p>
+              <a className={`${styles.button} ${styles["primary-action"]}`} href={quotePath}>Request a trade quote</a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className={styles.foot}>
+        <div className={styles.shell}>
+          <div>
+            <strong>UK Inbound Ground Transport</strong>
+            <p>A trading name of Evershine Transport Limited.</p>
+          </div>
+          <a href="mailto:info@ukinboundgroundtransport.com">info@ukinboundgroundtransport.com</a>
+          <div className={styles["foot-legal"]}>
+            <a href="/markets">International markets</a>
+            <a href="/privacy-policy">Privacy</a>
+            <a href="/terms-and-conditions">Terms</a>
+            <a href="/itinerary-builder">Itinerary builder</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
