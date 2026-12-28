@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./unified-site.css";
@@ -58,6 +59,7 @@ export default function RootLayout({
         }}
       >
         <SiteChrome>{children}</SiteChrome>
+        <Script src="/coach-quote-assistant.js" strategy="afterInteractive" />
         <script
           async
           type="module"
