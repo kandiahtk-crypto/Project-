@@ -12,7 +12,7 @@
     large: { typical: 795, low: 640, high: 950 }
   };
   const englishCopy = {
-  title:'Get a Coach Quote', welcome:'Welcome to UK Inbound Ground Transport! How can we help with your group’s trip? Ask about coach hire, airport transfers or touring, or tell us what you’re planning and we’ll help you put together a quote request.',
+  title:'Get a Coach Quote', welcome:'Hi, my name is Miles. I am your AI assistant. How can I help you today?',
   example:'12 April 2027, 26 passengers, Heathrow T5 to Bath via Windsor, 26 suitcases',
   labels:['Travel dates','Passengers','Pickup and route','Luggage','Work email'],
   ask:['Choose a travel date from the calendar below, or type a month or date range.','How many passengers are travelling, including any tour leader?','Where should we pick up and drop off? Include any stops or return legs.','How many suitcases and cabin bags are you expecting? An estimate is fine.','What work email should our team use to reply?'],
