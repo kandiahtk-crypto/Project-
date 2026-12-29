@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./LuxuryHome.module.css";
 
 const quotePath = "/request-a-quote/";
@@ -97,6 +97,35 @@ export function LuxuryChrome({ children, isHome = false }: { children: ReactNode
 }
 
 export default function LuxuryHome() {
+  const servicesSection = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = servicesSection.current;
+    const motionAllowed = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    if (!section || !motionAllowed.matches || !("IntersectionObserver" in window)) return;
+
+    const targets = Array.from(section.querySelectorAll<HTMLElement>("[data-service-reveal]"));
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = entry.target as HTMLElement;
+        target.dataset.serviceReveal = "shown";
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.12 });
+
+    for (const target of targets) {
+      if (target.getBoundingClientRect().top < window.innerHeight) continue;
+      target.dataset.serviceReveal = "pending";
+      observer.observe(target);
+    }
+
+    return () => {
+      observer.disconnect();
+      for (const target of targets) target.dataset.serviceReveal = "";
+    };
+  }, []);
+
   return (
     <LuxuryChrome isHome>
       <main id="main">
@@ -120,14 +149,14 @@ export default function LuxuryHome() {
             <p>Heathrow · Gatwick · Manchester · Edinburgh · Southampton · Dover</p>
           </div>
         </div>
-        <section className={`${styles.section} ${styles.shell}`} id="services" aria-labelledby="services-title">
-          <div className={styles["section-head"]}>
+        <section className={`${styles.section} ${styles.shell}`} id="services" aria-labelledby="services-title" ref={servicesSection}>
+          <div className={styles["section-head"]} data-service-reveal="">
             <h2 id="services-title">Ground transport services</h2>
             <p>From one airport collection to a series of touring departures, we plan the coach, timings and luggage around your itinerary.</p>
           </div>
           <div className={styles["service-grid"]}>
             {services.map((service) => (
-              <a className={styles.service} href={service.href} key={service.href}>
+              <a className={styles.service} href={service.href} key={service.href} data-service-reveal="">
                 <figure><img src={service.image} alt="" loading="lazy" /></figure>
                 <h3>{service.heading}</h3>
                 <p>{service.description}</p>
@@ -159,6 +188,28 @@ export default function LuxuryHome() {
           </div>
         </section>
       </main>
+      <style>{`
+        @media (prefers-reduced-motion: no-preference) {
+          #services [data-service-reveal="pending"] {
+            opacity: 0;
+            transform: translateY(24px);
+          }
+          #services [data-service-reveal="shown"] {
+            transition: opacity 490ms ease-out, transform 490ms cubic-bezier(.2,.7,.25,1);
+            transition-delay: var(--service-reveal-delay, 0ms);
+          }
+          #services [data-service-reveal]:focus-within {
+            opacity: 1;
+            transform: none;
+            transition: none;
+          }
+        }
+        @media (min-width: 621px) {
+          #services a[data-service-reveal]:nth-child(1) { --service-reveal-delay: 60ms; }
+          #services a[data-service-reveal]:nth-child(2) { --service-reveal-delay: 150ms; }
+          #services a[data-service-reveal]:nth-child(3) { --service-reveal-delay: 240ms; }
+        }
+      `}</style>
     </LuxuryChrome>
   );
 }
