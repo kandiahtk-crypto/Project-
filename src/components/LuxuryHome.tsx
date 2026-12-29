@@ -17,7 +17,7 @@ const services = [
     image: "/compact-assets/glencoe.webp",
     heading: "UK & Ireland touring",
     description: "Multi-day coach circuits and touring series, with planned stops and realistic driving schedules.",
-    link: "View private touring",
+    link: "Multi-day coach hire for tour operators",
   },
   {
     href: "/services/cruise-transfers/",
