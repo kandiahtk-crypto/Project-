@@ -44,24 +44,61 @@ const styles = `
     .message { max-width: 95%; margin: 0; padding: .55rem .8rem; border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: .7rem; background: var(--white); font-size: .92rem; overflow-wrap: anywhere; }
     .message p { margin: 0 0 .45rem; }
     .message p:last-child { margin: 0; }
+    .message-links { margin: .35rem 0 0; padding-left: 1.2rem; }
+    .message-links a { text-underline-offset: .18em; }
     .message.user { align-self: flex-end; color: var(--white); background: var(--navy); border-color: var(--navy); }
-    .quick-replies { display: flex; gap: .4rem; overflow-x: auto; }
-    .quick-replies button { flex-shrink: 0; }
+    .quick-replies { display: flex; flex: none; gap: 8px; justify-content: flex-start; overflow-x: auto; padding: 4px 16px 6px; scrollbar-width: none; }
+    .quick-replies::-webkit-scrollbar { display: none; }
+    .quick-replies button { flex-shrink: 0; white-space: nowrap; }
+    .quick-replies:focus-within { -webkit-mask-image: none; mask-image: none; }
     .composer { display: flex; gap: .4rem; padding: .65rem; border-top: 1px solid var(--border); }
     .composer input, .rfp input, .rfp textarea { min-width: 0; width: 100%; min-height: 2.75rem; padding: .55rem; border: 1px solid var(--gold-border); border-radius: .55rem; font-size: 1rem; color: var(--navy); }
+    .composer input { font-size: 16px; }
     .rfp { min-height: 0; overflow-y: auto; padding: .8rem; }
     .rfp p { margin-top: 0; }
     .rfp label { display: block; margin-top: .5rem; font-size: .875rem; font-weight: 650; }
     .rfp textarea { min-height: 4rem; resize: vertical; }
     .rfp .hero-actions { margin-block: .85rem; }
     .send-status { font-size: .875rem; color: var(--muted); }
+    .backdrop { display: none; }
     @media (max-width: 37.5rem) {
-      .panel { right: 0; bottom: 0; width: 100%; height: 92vh; height: 92dvh; padding-bottom: env(safe-area-inset-bottom); border-radius: 1.1rem 1.1rem 0 0; }
+      .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        background: rgba(10, 20, 32, 0.55);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        touch-action: none;
+      }
+      .panel {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: min(92vh, 720px);
+        height: min(92dvh, 720px);
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-radius: 1.1rem 1.1rem 0 0;
+      }
+      .message-log {
+        padding: 14px 14px 12px;
+        scroll-padding-top: 12px;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .quick-replies:not(:focus-within) {
+        -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+        padding-right: max(16px, 12%);
+      }
     }
     @media (max-height: 32rem) { .panel-header button { min-height: 2rem; } }
 `;
 const markup = `
   <button type="button" id="desk-launcher" class="btn-primary launcher" aria-expanded="false" aria-controls="desk-panel" hidden>Coach Desk AI</button>
+  <div class="backdrop" id="desk-backdrop" aria-hidden="true" hidden></div>
   <aside id="desk-panel" class="panel" role="dialog" aria-labelledby="desk-title" hidden>
     <header class="panel-header">
       <div class="panel-row">
@@ -137,11 +174,16 @@ function initialiseDesk(root) {
   const depot = "The Reeves, Snakey Lane, Feltham, TW13 7NB";
   const deskEmail = "info@ukinboundgroundtransport.com";
   const deskPhone = "+44 20 3026 4220";
+  const phoneLink = { label: deskPhone, href: "tel:+442030264220" };
+  const emailLink = { label: deskEmail, href: `mailto:${deskEmail}` };
+  const quoteForm = "/request-a-quote";
+  const humanIntent = /\b(?:speak|talk|call|phone|human|person|someone|agent|manager|representative|real|contact|email|whatsapp|office|help desk|tel)\b|nói chuyện|gặp nhân viên|liên hệ|gọi|电话|联系|人工|客服|真人/iu;
   const driversGuide = "https://www.gov.uk/guidance/drivers-hours-passenger-vehicles";
   const sessionKey = "ukigt_coachdesk_autoopened_v1";
   const byId = (id) => root.getElementById(id);
   const buttons = [...root.querySelectorAll("[data-lang]")];
   const panel = byId("desk-panel");
+  const backdrop = byId("desk-backdrop");
   const launcher = byId("desk-launcher");
   const chat = byId("desk-chat");
   const log = byId("message-log");
@@ -169,7 +211,12 @@ function initialiseDesk(root) {
       hours: "The applicable drivers’ hours rules depend on the route and type of service. Provide the full itinerary, including transfers, crossings and overnight stops, so operations can review driving, breaks and rest before quoting.",
       guidance: "DVSA guidance for passenger vehicles",
       quote: "Trade quotes depend on the itinerary, dates, crossings, driver accommodation, parking and availability. Use Quote Brief to send your requirements.",
-      fallback: "Share your group size, dates and route, or ask about Heathrow transfers, fleet standards or multi-day touring."
+      human: "You can reach our Heathrow operations desk directly, send your outline through the trade quote form or switch to Quote Brief above.",
+      contactLabels: ["Phone", "Email", "Trade quote form"],
+      fallback: [
+        "Share your group size, dates and route, or ask about Heathrow transfers, fleet standards or multi-day touring.",
+        "I didn’t catch that one. Open Quote Brief to send your itinerary or contact our team directly."
+      ]
     },
     vi: {
       welcome: `Chào mừng đến với Coach Desk AI của ${organisation}, do ${operator} điều hành. Dịch vụ chỉ sử dụng xe khách dưới 2 năm tuổi, xuất phát từ ${depot}, gần Heathrow.`,
@@ -189,7 +236,12 @@ function initialiseDesk(root) {
       hours: "Quy định giờ lái phụ thuộc vào tuyến và loại dịch vụ. Hãy gửi đầy đủ lịch trình, điểm dừng qua đêm và các chặng qua biên giới để bộ phận điều phối kiểm tra.",
       guidance: "Hướng dẫn của DVSA (tiếng Anh)",
       quote: "Báo giá phụ thuộc vào tuyến, ngày đi, chi phí qua biên giới, chỗ nghỉ tài xế, bãi đỗ và xe còn trống. Mở Phiếu báo giá để gửi yêu cầu.",
-      fallback: "Vui lòng cung cấp số khách, ngày đi và lộ trình, hoặc hỏi về đón Heathrow, đội xe hay tour nhiều ngày."
+      human: "Quý khách có thể liên hệ trực tiếp bộ phận điều hành Heathrow, dùng biểu mẫu báo giá hoặc chọn Phiếu báo giá ở trên.",
+      contactLabels: ["Điện thoại", "Email", "Biểu mẫu báo giá"],
+      fallback: [
+        "Vui lòng gửi số lượng khách, ngày đi và lịch trình, hoặc hỏi về đón tiễn Heathrow, đội xe và tour nhiều ngày.",
+        "Tôi chưa rõ yêu cầu này. Anh/chị có thể mở Phiếu báo giá hoặc gọi cho bộ phận điều hành."
+      ]
     },
     zh: {
       welcome: `欢迎使用 ${organisation} 的 Coach Desk AI，由 ${operator} 运营。我们专营车龄不到两年的旅游大巴，基地位于希思罗机场附近的 ${depot}。`,
@@ -209,7 +261,12 @@ function initialiseDesk(root) {
       hours: "适用的司机工时规则取决于路线和服务类型。请提供完整行程、跨境安排及过夜地点，以便运营团队审核驾驶和休息时间。",
       guidance: "DVSA 客运车辆指南（英文）",
       quote: "报价取决于路线、日期、渡轮或隧道、司机住宿、停车及车辆档期。请通过报价简报提交需求。",
-      fallback: "请提供人数、日期和路线，或咨询希思罗接机、车队及多日包车。"
+      human: "您可以直接联系我们的希思罗运营团队，也可以使用询价表或点击上方的报价简报提交行程。",
+      contactLabels: ["电话", "邮箱", "询价表"],
+      fallback: [
+        "请告诉我们人数、日期和行程，或询问希思罗接送、车队标准及多日包车服务。",
+        "我暂时没理解这个问题。您可以切换至报价简报，或致电运营团队。"
+      ]
     }
   };
 
@@ -231,8 +288,7 @@ function initialiseDesk(root) {
     fleet: /\b(?:fleet|bus|coach|age|seat|luggage)\b|đội xe|năm tuổi|车队|大巴|车龄/iu,
     heathrow: /\b(?:lhr|heathrow|terminals?|staggered|t[2-5])\b|sân bay|chuyến bay|希思罗|航站楼|接机/iu,
     europe: /\b(?:europe|paris|france|eu|ferry|tunnel|ireland|scotland|edinburgh|dublin|southampton)\b|châu âu|pháp|欧洲|巴黎|法国|苏格兰|爱尔兰/iu,
-    hours: /\b(?:hours?|drivers?|rest|aetr|dvsa|12.?day|compliance)\b|giờ lái|tài xế|工时|司机|休息/iu,
-    contact: /\b(?:phone|call|email|contact|number|tel)\b|liên hệ|số điện thoại|电话|邮箱|联系/iu
+    hours: /\b(?:hours?|drivers?|rest|aetr|dvsa|12.?day|compliance)\b|giờ lái|tài xế|工时|司机|休息/iu
   };
 
   let lang = "en";
@@ -242,6 +298,7 @@ function initialiseDesk(root) {
   let brief = { pax: null, days: null, routes: [] };
   const manuallyEdited = new Set();
   const messageLog = [];
+  let lastFallback;
   const strings = () => text[lang];
   const localizedElements = {
     "chat-tab": "chat", "rfp-tab": "rfp", "build-brief": "build", "desk-send": "send",
@@ -262,6 +319,19 @@ function initialiseDesk(root) {
       link.href = driversGuide;
       link.textContent = strings().guidance;
       row.append(link);
+    }
+    if (entry.links?.length) {
+      const list = document.createElement("ul");
+      list.className = "message-links";
+      for (const { label, href } of entry.links) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        item.append(link);
+        list.append(item);
+      }
+      row.append(list);
     }
     log.append(row);
     log.scrollTop = log.scrollHeight;
@@ -318,25 +388,52 @@ function initialiseDesk(root) {
       if (pattern.test(normalized) && !brief.routes.includes(label)) brief.routes.push(label);
     }
     updateBrief();
-    return Boolean(pax);
+    return { hasNewPax: Boolean(pax), hasNewDays: Boolean(days) };
   }
 
-  function sendMessage(message, forcedIntent) {
-    const value = message.trim();
-    if (!value) return;
+  function resolveReply(value, forcedIntent, { hasNewPax, hasNewDays }) {
     const labels = strings();
-    const hasNewPax = parseEntities(value);
+    const [phoneLabel, emailLabel, quoteLabel] = labels.contactLabels;
+    const phone = { ...phoneLink, label: `${phoneLabel}: ${deskPhone}` };
+    if (humanIntent.test(value)) {
+      lastFallback = undefined;
+      return {
+        lines: [labels.human],
+        links: [
+          phone,
+          { ...emailLink, label: `${emailLabel}: ${deskEmail}` },
+          { label: quoteLabel, href: quoteForm }
+        ]
+      };
+    }
+
     const matches = new Set(Object.keys(intents).filter((intent) => intents[intent].test(value)));
     if (forcedIntent) matches.add(forcedIntent);
-    const guide = matches.has("hours") || matches.has("europe") || brief.days >= 6;
+    const guide = matches.has("hours") || matches.has("europe") || (hasNewDays && brief.days >= 6);
     const lines = [];
     if (hasNewPax && brief.pax) lines.push(labels.group(brief.pax));
     for (const key of ["fleet", "heathrow", "europe"]) if (matches.has(key)) lines.push(labels[key]);
     if (guide) lines.push(labels.hours);
     if (matches.has("quote") || matches.has("europe") || hasNewPax) lines.push(labels.quote);
-    if (matches.has("contact")) lines.push(`${deskPhone} · ${deskEmail} · ${depot}`);
-    if (!lines.length) lines.push(labels.fallback);
-    const entries = [{ user: true, lines: [value] }, { lines, guide }];
+
+    if (lines.length) {
+      lastFallback = undefined;
+      return { lines, guide };
+    }
+
+    const [prompt, contactPrompt] = labels.fallback;
+    lastFallback = lastFallback === prompt ? contactPrompt : prompt;
+    return {
+      lines: [lastFallback],
+      links: lastFallback === contactPrompt ? (lang === "en" ? [phone, emailLink] : [phone]) : []
+    };
+  }
+
+  function sendMessage(message, forcedIntent) {
+    const value = message.trim();
+    if (!value) return;
+    const entities = parseEntities(value);
+    const entries = [{ user: true, lines: [value] }, resolveReply(value, forcedIntent, entities)];
     messageLog.push(...entries);
     entries.forEach(renderMessage);
     input.value = "";
@@ -357,6 +454,7 @@ function initialiseDesk(root) {
       opener = trigger;
     }
     panel.hidden = false;
+    backdrop.hidden = false;
     launcher.hidden = true;
     launcher.setAttribute("aria-expanded", "true");
     setView(next, Boolean(trigger));
@@ -364,6 +462,7 @@ function initialiseDesk(root) {
 
   function closeDesk() {
     panel.hidden = true;
+    backdrop.hidden = true;
     launcher.hidden = false;
     launcher.setAttribute("aria-expanded", "false");
     if (root.activeElement == null || panel.contains(root.activeElement)) (opener || launcher).focus();
@@ -373,6 +472,7 @@ function initialiseDesk(root) {
   function resetConversation() {
     brief = { pax: null, days: null, routes: [] };
     messageLog.length = 0;
+    lastFallback = undefined;
     manuallyEdited.clear();
     form.reset();
     setLanguage(lang);
@@ -392,6 +492,7 @@ function initialiseDesk(root) {
   });
   launcher.addEventListener("click", () => openDesk(view, launcher));
   byId("desk-close").addEventListener("click", closeDesk);
+  backdrop.addEventListener("click", closeDesk);
   byId("desk-reset").addEventListener("click", resetConversation);
   const closeOnEscape = (event) => {
     if (event.key === "Escape" && !panel.hidden) closeDesk();
