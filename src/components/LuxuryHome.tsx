@@ -2,6 +2,72 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./LuxuryHome.module.css";
+import CoachDesk from "./CoachDesk";
+
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.ukinboundgroundtransport.com/#organisation",
+      "name": "UK Inbound Ground Transport",
+      "legalName": "Evershine Transport Ltd",
+      "url": "https://www.ukinboundgroundtransport.com/",
+      "telephone": "+442030264220",
+      "email": "info@ukinboundgroundtransport.com",
+      "location": {
+        "@id": "https://www.ukinboundgroundtransport.com/#feltham-depot"
+      },
+      "identifier": "13507458"
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://www.ukinboundgroundtransport.com/#feltham-depot",
+      "name": "Evershine Transport Limited – Feltham operating depot",
+      "parentOrganization": {
+        "@id": "https://www.ukinboundgroundtransport.com/#organisation"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "The Reeves, Snakey Lane",
+        "addressLocality": "Feltham",
+        "postalCode": "TW13 7NB",
+        "addressCountry": "GB"
+      },
+      "telephone": "+442030264220",
+      "email": "info@ukinboundgroundtransport.com"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.ukinboundgroundtransport.com/#coach-services",
+      "name": "Coach transport for DMCs and tour operators",
+      "serviceType": "Trade coach transfers and multi-day coach touring",
+      "description": "Coach-only services with vehicles under two years old, based in Feltham near London Heathrow and serving UK, Ireland, and European itineraries.",
+      "url": "https://www.ukinboundgroundtransport.com/",
+      "provider": {
+        "@id": "https://www.ukinboundgroundtransport.com/#organisation"
+      },
+      "audience": {
+        "@type": "BusinessAudience",
+        "audienceType": "Destination management companies and tour operators"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Ireland"
+        },
+        {
+          "@type": "Place",
+          "name": "Europe"
+        }
+      ]
+    }
+  ]
+};
 
 const quotePath = "/request-a-quote/";
 const services = [
@@ -128,21 +194,30 @@ export default function LuxuryHome() {
 
   return (
     <LuxuryChrome isHome>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }} />
       <main id="main">
         <section className={styles.hero} aria-labelledby="headline">
           <figure className={styles["hero-media"]}>
             <img src="/compact-assets/london.jpg" alt="Tower Bridge and the River Thames viewed from above at dusk" loading="eager" />
           </figure>
           <div className={`${styles.shell} ${styles["hero-inner"]}`}>
-            <p className={styles.eyebrow}>Private coach hire for the travel trade</p>
-            <h1 id="headline"><span>Britain &amp; Ireland,</span><em>beautifully connected.</em></h1>
-            <p className={styles["hero-intro"]}>Heathrow-based ground transport for tour operators and DMCs. Airport arrivals, private touring and cruise transfers planned around your groups.</p>
+            <p className={styles.eyebrow}>London Heathrow · Coach-Only B2B Partner</p>
+            <h1 id="headline">Refined Coach Transport for DMCs &amp; Tour Operators</h1>
+            <p className={styles["hero-intro"]}>Exclusively coach services operated with vehicles under two years old from our Feltham depot near London Heathrow, supporting inbound UK, Ireland, and European touring itineraries for trade partners.</p>
             <div className={styles["hero-actions"]}>
-              <a className={`${styles.button} ${styles["primary-action"]}`} href={quotePath}>Discuss your programme</a>
-              <a className={styles["text-link"]} href="#services">Explore our services</a>
+              <a className={`${styles.button} ${styles["primary-action"]}`} href={quotePath}>Request a Trade Quote</a>
+              <a className={styles["text-link"]} href="#faq">Fleet &amp; Operating Standards</a>
             </div>
           </div>
         </section>
+        <div className={styles.shell}>
+          <ul className={styles["hero-facts"]} aria-label="Key operating credentials">
+          <li><strong>Exclusively Coaches</strong><span>Dedicated B2B coach operations</span></li>
+          <li><strong>Under 2 Years Old</strong><span>Modern fleet standard across all departures</span></li>
+          <li><strong>Heathrow Base</strong><span>The Reeves, Snakey Lane, Feltham, TW13 7NB</span></li>
+          <li><strong>UK, Ireland &amp; Europe</strong><span>Airport gateways &amp; multi-day touring</span></li>
+        </ul>
+        </div>
         <div className={styles.coverage}>
           <div className={styles.shell}>
             <span className={styles.eyebrow}>Airport and cruise gateways</span>
@@ -178,6 +253,30 @@ export default function LuxuryHome() {
             </div>
           </div>
         </section>
+        <section id="faq" className={`${styles.section} ${styles.shell} ${styles.faq}`} aria-labelledby="faq-heading">
+      <p className={styles.eyebrow}>Trade Information</p>
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <details>
+        <summary>Who does UK Inbound Ground Transport work with?</summary>
+        <p>UK Inbound Ground Transport, operated by Evershine Transport Limited, is a B2B ground transport partner working with Destination Management Companies (DMCs) and tour operators on inbound group travel.</p>
+      </details>
+      <details>
+        <summary>What type of vehicles do you operate?</summary>
+        <p>We operate exclusively coach services, and every vehicle used for these services is under two years old.</p>
+      </details>
+      <details>
+        <summary>Where is your operating depot located?</summary>
+        <p>Our operating depot is at The Reeves, Snakey Lane, Feltham, TW13 7NB, near London Heathrow.</p>
+      </details>
+      <details>
+        <summary>Which destinations do you cover?</summary>
+        <p>We operate coach itineraries across the United Kingdom, Ireland, and European destinations, covering both airport transfers and multi-day touring programmes.</p>
+      </details>
+      <details>
+        <summary>How can DMCs and tour operators request a quote?</summary>
+        <p>Trade partners can submit itinerary requirements through the <a href={quotePath}>trade enquiry form</a>, email <a href="mailto:info@ukinboundgroundtransport.com">info@ukinboundgroundtransport.com</a>, or call <a href="tel:+442030264220">+44 20 3026 4220</a>.</p>
+      </details>
+    </section>
         <section className={`${styles.section} ${styles["route-section"]}`} aria-labelledby="trade-title">
           <div className={`${styles.shell} ${styles["route-grid"]}`}>
             <h2 id="trade-title">Let’s plan your next movement.</h2>
@@ -188,7 +287,9 @@ export default function LuxuryHome() {
           </div>
         </section>
       </main>
+      <CoachDesk />
       <style>{`
+        body:has(.ukigt-home-desk) ukigt-quote-assistant { display: none; }
         @media (prefers-reduced-motion: no-preference) {
           #services [data-service-reveal="pending"] {
             opacity: 0;
