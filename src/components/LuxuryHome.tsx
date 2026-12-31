@@ -165,6 +165,9 @@ export default function LuxuryHome() {
               </a>
             ))}
           </div>
+          <p style={{ marginTop: "1.5rem" }}>
+            <a className={styles["text-link"]} href="/private-aviation/">Private aviation &amp; crew transfers</a>
+          </p>
         </section>
         <section className={`${styles.section} ${styles.operator}`} id="approach" aria-labelledby="approach-title">
           <div className={`${styles.shell} ${styles["operator-grid"]}`}>
