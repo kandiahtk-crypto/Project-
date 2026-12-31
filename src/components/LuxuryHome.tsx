@@ -146,7 +146,7 @@ export default function LuxuryHome() {
         <div className={styles.coverage}>
           <div className={styles.shell}>
             <span className={styles.eyebrow}>Airport and cruise gateways</span>
-            <p>Heathrow · Gatwick · Manchester · Edinburgh · Southampton · Dover</p>
+            <p><a href="/services/heathrow-group-coach-transfers" className={styles["text-link"]}>Heathrow group coach transfers</a> · Gatwick · Manchester · Edinburgh · Southampton · Dover</p>
           </div>
         </div>
         <section className={`${styles.section} ${styles.shell}`} id="services" aria-labelledby="services-title" ref={servicesSection}>

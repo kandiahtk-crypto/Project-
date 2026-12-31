@@ -28,7 +28,9 @@ function optimiseTradeContent(html: string, currentPath: string) {
    ? licensedPhoto('/compact-assets/windsor-castle-aerial.jpg', 'Aerial view of Windsor Castle, the River Thames and surrounding parkland', 'AndyScott', 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Windsor_Castle.jpg')
    : photo('/compact-assets/london.jpg', 'London skyline, River Thames and Tower Bridge', '3/2');
   return html
-   .replace('<h2 id="section-0">', gateway + '<h2 id="section-0">')
+   .replace('<h2 id="section-0">', (heathrow
+    ? '<p>Arranging transport for a tour group? See our <a href="/services/heathrow-group-coach-transfers">Heathrow group coach transfers for tour operators and DMCs</a>.</p>'
+    : '') + gateway + '<h2 id="section-0">')
    .replace('<h2 id="section-3">', coach + '<h2 id="section-3">')
    .replace('<h2 id="section-4">', destination + '<h2 id="section-4">');
  }
@@ -52,6 +54,12 @@ function optimiseTradeContent(html: string, currentPath: string) {
    .replace('<h1>The transport behind<br><em>your next programme.</em></h1>', '<h1>Travel trade coach hire<br><em>across the UK &amp; Ireland.</em></h1>')
    .replace('From a single arrival to a multi-day series. Start with the movement you need, then let’s work through the details.', 'Coach hire for tour operators and destination management companies, from a single airport arrival to a multi-day touring series.');
  }
+ if (currentPath === "/services/heathrow-group-coach-transfers") {
+  return html
+   .replace('Where does your group need to be after landing? Send us your flight details and first appointment. We’ll plan the coach transfer around both, with transport operated by Evershine Transport Ltd.', 'UK Inbound Ground Transport arranges Heathrow coach transfers from Terminals 2–5 for tour operators and destination management companies. Evershine Transport Ltd operates the transport. Send your flight numbers, passenger and luggage counts, and onward destination for a tailored trade quote.')
+   .replace(' Agree the meeting point, who will call when everyone is ready, and what waiting time the quote covers.</p>', '</p><ul><li>Confirm the terminal and passenger meeting point for each flight.</li><li>Name the group contact who will tell the driver or operations team when passengers have collected their baggage and are ready.</li><li>Agree the pickup window and what waiting time the quotation includes.</li></ul>')
+   .replace('Tell us which onboard facilities are essential for your group.</p>', 'Tell us which onboard facilities are essential for your group. Groups with the same passenger count can need different coaches when case sizes, equipment or accessibility requirements differ.</p>');
+ }
  const tradeServices: Record<string, {name: string; guide: string; label: string}> = {
   "/services/airport-transfers": {name: "Airport coach transfers for tour operators and DMCs", guide: "heathrow-group-arrivals", label: "Heathrow group arrivals guide"},
   "/services/cruise-transfers": {name: "Southampton and Dover cruise port coach transfers", guide: "southampton-cruise-group-transfers", label: "Southampton cruise transfer guide"},
@@ -72,10 +80,24 @@ function optimiseTradeContent(html: string, currentPath: string) {
    .replace(guidePath + '/">Read the operational guide ', guidePath + '">' + servicePage.label + ' ')
    .replace('<main id="main">', '<main id="main"><script type="application/ld+json">' + JSON.stringify(serviceData) + '</script>');
  }
+ if (currentPath === "/services/airport-transfers") {
+  return html.replace('Enquiries can cover Heathrow, Gatwick, Manchester and Edinburgh, subject to availability and written confirmation.', 'Enquiries can cover <a href="/services/heathrow-group-coach-transfers">Heathrow group coach transfers</a>, Gatwick, Manchester and Edinburgh, subject to availability and written confirmation.');
+ }
  if (currentPath === "/services/uk-ireland-touring") {
+  const touringExample = [
+   '<section class="section wrap" aria-labelledby="england-scotland-example">',
+   '<h2 id="england-scotland-example">Example England and Scotland coach tour</h2>',
+   '<p>A sample route runs from Heathrow and London to York, Edinburgh and Glasgow before returning to London via Manchester or Birmingham.</p>',
+   '<ul><li>London arrival: confirm the terminal, passenger and luggage counts, and whether the hotel can accept bags before check-in.</li>',
+   '<li>York and Edinburgh: confirm where the coach can drop off the group and where it can wait during visits.</li>',
+   '<li>Glasgow and the return south: confirm hotel loading access, overnight coach parking and driver accommodation. Review driving and rest requirements before fixing the final day’s visits.</li></ul>',
+   '<p><a class="text-link" href="/england-scotland-coach-itinerary-planning">Read the England and Scotland coach itinerary guide</a></p>',
+   '</section>',
+  ].join("");
   return html
-   .replace('<h1>A transport plan for the whole journey.</h1>', '<h1>Multi-day coach hire across the UK &amp; Ireland</h1>')
-   .replace('Read the related operational guide →', 'UK &amp; Ireland drivers’ hours planning guide →');
+   .replace('<h1>A transport plan for the whole journey.</h1>', '<h1>Multi-day coach hire for tour operators across the UK &amp; Ireland</h1>')
+   .replace('Read the related operational guide →', 'UK &amp; Ireland drivers’ hours planning guide →')
+   .replace('</main>', touringExample + '</main>');
  }
  return html;
 }
