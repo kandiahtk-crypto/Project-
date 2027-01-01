@@ -96,7 +96,7 @@
     button { cursor:pointer }
     button:focus-visible,input:focus-visible,a:focus-visible { outline:3px solid #a27025; outline-offset:3px }
     [hidden] { display:none!important }
-    .launcher { position:fixed; bottom:max(1rem,env(safe-area-inset-bottom)); right:1rem; z-index:10001; padding:.8rem 1.15rem; border:1px solid #d8b875; border-radius:2rem; background:#0b1f3a; color:white; font-weight:700 }
+    .launcher { position:var(--ukigt-launcher-position, fixed); bottom:max(1rem,env(safe-area-inset-bottom)); right:1rem; z-index:10001; padding:.8rem 1.15rem; border:1px solid #d8b875; border-radius:2rem; background:#0b1f3a; color:white; font-weight:700 }
     .panel { position:fixed; z-index:10000; bottom:4.7rem; right:1rem; width:min(29rem,calc(100vw - 2rem)); max-height:min(41rem,calc(100dvh - 5.7rem)); display:flex; flex-direction:column; background:#fff; border:1px solid #e1dcd0; border-radius:1rem; overflow:hidden; box-shadow:0 20px 50px #0b1f3a33 }
     header { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.9rem 1rem; background:#0b1f3a; color:#fff; border-bottom:2px solid #c5a059 }
     header strong { display:block; font-size:.77rem; color:#ebd5a9; font-weight:600 }
