@@ -99,7 +99,7 @@ const styles = `
 const markup = `
   <button type="button" id="desk-launcher" class="btn-primary launcher" aria-expanded="false" aria-controls="desk-panel" hidden>Miles</button>
   <div class="backdrop" id="desk-backdrop" aria-hidden="true" hidden></div>
-  <aside id="desk-panel" class="panel" role="dialog" aria-labelledby="desk-title" hidden>
+  <aside id="desk-panel" class="panel" role="dialog" lang="en" aria-labelledby="desk-title" hidden>
     <header class="panel-header">
       <div class="panel-row">
         <h2 id="desk-title">Miles</h2>
@@ -109,11 +109,6 @@ const markup = `
         </div>
       </div>
       <div class="panel-row">
-        <div role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="vi" aria-pressed="false" aria-label="Tiếng Việt">VI</button>
-          <button type="button" data-lang="zh" aria-pressed="false" aria-label="简体中文">ZH</button>
-        </div>
         <div role="group" aria-label="Miles view">
           <button type="button" id="chat-tab" data-view="chat" aria-controls="desk-chat" aria-pressed="true">Chat</button>
           <button type="button" id="rfp-tab" data-view="rfp" aria-controls="desk-rfp" aria-pressed="false">Quote Brief</button>
@@ -169,7 +164,6 @@ export default function CoachDesk() {
 }
 
 function initialiseDesk(root) {
-  const organisation = "UK Inbound Ground Transport";
   const operator = "Evershine Transport Limited";
   const depot = "The Reeves, Snakey Lane, Feltham, TW13 7NB";
   const deskEmail = "info@ukinboundgroundtransport.com";
@@ -181,7 +175,6 @@ function initialiseDesk(root) {
   const driversGuide = "https://www.gov.uk/guidance/drivers-hours-passenger-vehicles";
   const sessionKey = "ukigt_coachdesk_autoopened_v1";
   const byId = (id) => root.getElementById(id);
-  const buttons = [...root.querySelectorAll("[data-lang]")];
   const panel = byId("desk-panel");
   const backdrop = byId("desk-backdrop");
   const launcher = byId("desk-launcher");
@@ -222,82 +215,30 @@ function initialiseDesk(root) {
   const fields = [...form.querySelectorAll("input, textarea")];
   const status = byId("brief-status");
 
-  const text = {
-    en: {
-      welcome: `Hi, my name is Miles. I am your AI assistant. How can I help you today?`,
-      prompt: "Ask about fleet, Heathrow transfers or a group itinerary.",
-      quick: ["Request a Quote", "Our Fleet (< 2 yrs)", "Heathrow Transfers", "Europe Touring", "Drivers’ Hours"],
-      chat: "Chat", rfp: "Quote Brief", build: "Build brief", send: "Send", close: "Close", reset: "Reset",
-      intro: "Review your trade brief before opening your email app. Group size, duration and locations from chat can be pre-filled.",
-      privacy: "Your brief is processed in this browser. You choose whether to send it from your email app.",
-      labels: ["DMC / Company Name", "Trade Email", "Dates / Duration", "Passengers", "Terminals / Itinerary / Pick-up & Drop-off", "Notes (luggage, flights, guide, hotel)"],
-      email: "Open email draft", copy: "Copy brief", copied: "Brief copied.", copyFailed: "Couldn't copy the brief. You can still open an email draft.",
-      draft: "Your email app will open with the brief. Review and send it there.",
-      pax: (count) => `${count} passengers`, days: (count) => `${count} days`,
-      group: (count) => `Group size recorded: ${count}. The operations team will confirm vehicle count and capacity against the luggage and itinerary.`,
-      fleet: `Our B2B coach-only service uses vehicles under two years old, operated by ${operator} from ${depot}.`,
-      heathrow: "For Heathrow Terminals 2–5, share each flight number, terminal, passenger and luggage counts, and the collection deadline. For staggered flights, we can compare one shared departure with separate transfers.",
-      europe: "We plan coach itineraries across the UK, Ireland and Europe. Include crossings, hotel addresses and fixed timings in your brief.",
-      hours: "The applicable drivers’ hours rules depend on the route and type of service. Provide the full itinerary, including transfers, crossings and overnight stops, so operations can review driving, breaks and rest before quoting.",
-      guidance: "DVSA guidance for passenger vehicles",
-      quote: "Trade quotes depend on the itinerary, dates, crossings, driver accommodation, parking and availability. Use Quote Brief to send your requirements.",
-      human: "You can reach our Heathrow operations desk directly, send your outline through the trade quote form or switch to Quote Brief above.",
-      contactLabels: ["Phone", "Email", "Trade quote form"],
-      fallback: [
-        "Share your group size, dates and route, or ask about Heathrow transfers, fleet standards or multi-day touring.",
-        "I didn’t catch that one. Open Quote Brief to send your itinerary or contact our team directly."
-      ]
-    },
-    vi: {
-      welcome: `Chào mừng đến với Miles của ${organisation}, do ${operator} điều hành. Dịch vụ chỉ sử dụng xe khách dưới 2 năm tuổi, xuất phát từ ${depot}, gần Heathrow.`,
-      prompt: "Hỏi về đội xe, đón Heathrow hoặc lịch trình đoàn.",
-      quick: ["Yêu cầu báo giá", "Đội xe (< 2 năm)", "Đón sân bay Heathrow", "Tour Châu Âu", "Quy định giờ lái"],
-      chat: "Trò chuyện", rfp: "Phiếu báo giá", build: "Tạo RFP", send: "Gửi", close: "Đóng", reset: "Đặt lại",
-      intro: "Kiểm tra phiếu trước khi mở ứng dụng email. Số khách, số ngày và địa điểm có thể được điền từ nội dung trò chuyện.",
-      privacy: "Thông tin được xử lý trong trình duyệt. Bạn quyết định có gửi email hay không.",
-      labels: ["Tên DMC / Công ty", "Email đối tác", "Ngày đi / Số ngày", "Số khách", "Nhà ga / Lộ trình / Điểm đón trả", "Ghi chú (hành lý, chuyến bay, hướng dẫn viên, khách sạn)"],
-      email: "Mở email nháp", copy: "Sao chép tóm tắt", copied: "Đã sao chép.", copyFailed: "Không thể sao chép. Bạn vẫn có thể mở email nháp.",
-      draft: "Ứng dụng email sẽ mở bản nháp để bạn kiểm tra và gửi.",
-      pax: (count) => `${count} khách`, days: (count) => `${count} ngày`,
-      group: (count) => `Đã ghi nhận ${count} khách. Bộ phận điều phối sẽ xác nhận số xe và sức chứa dựa trên hành lý và lịch trình.`,
-      fleet: `Dịch vụ B2B của chúng tôi chỉ sử dụng xe khách dưới 2 năm tuổi, do ${operator} điều hành tại ${depot}.`,
-      heathrow: "Với Heathrow T2–T5, hãy gửi mã chuyến bay, nhà ga, số khách, hành lý và thời hạn đón. Chúng tôi có thể so sánh phương án đón chung và đón riêng.",
-      europe: "Chúng tôi lên kế hoạch xe khách tại Anh, Ireland và châu Âu. Vui lòng cung cấp thông tin qua phà hoặc đường hầm, địa chỉ khách sạn và giờ cố định.",
-      hours: "Quy định giờ lái phụ thuộc vào tuyến và loại dịch vụ. Hãy gửi đầy đủ lịch trình, điểm dừng qua đêm và các chặng qua biên giới để bộ phận điều phối kiểm tra.",
-      guidance: "Hướng dẫn của DVSA (tiếng Anh)",
-      quote: "Báo giá phụ thuộc vào tuyến, ngày đi, chi phí qua biên giới, chỗ nghỉ tài xế, bãi đỗ và xe còn trống. Mở Phiếu báo giá để gửi yêu cầu.",
-      human: "Quý khách có thể liên hệ trực tiếp bộ phận điều hành Heathrow, dùng biểu mẫu báo giá hoặc chọn Phiếu báo giá ở trên.",
-      contactLabels: ["Điện thoại", "Email", "Biểu mẫu báo giá"],
-      fallback: [
-        "Vui lòng gửi số lượng khách, ngày đi và lịch trình, hoặc hỏi về đón tiễn Heathrow, đội xe và tour nhiều ngày.",
-        "Tôi chưa rõ yêu cầu này. Anh/chị có thể mở Phiếu báo giá hoặc gọi cho bộ phận điều hành."
-      ]
-    },
-    zh: {
-      welcome: `欢迎使用 ${organisation} 的 Miles，由 ${operator} 运营。我们专营车龄不到两年的旅游大巴，基地位于希思罗机场附近的 ${depot}。`,
-      prompt: "咨询车队、希思罗接送或团队行程。",
-      quick: ["获取报价", "车队标准（不到2年）", "希思罗接送机", "欧洲包车行程", "司机工时规定"],
-      chat: "在线咨询", rfp: "报价简报", build: "生成询价单", send: "发送", close: "关闭", reset: "重置",
-      intro: "打开邮件应用前请检查询价单。聊天中识别的人数、天数和地点可自动填入。",
-      privacy: "信息在浏览器中处理。是否发送邮件由您决定。",
-      labels: ["地接社 / 公司名称", "商务邮箱", "出行日期 / 天数", "团队人数", "航站楼 / 行程 / 上下车点", "备注（行李、航班、导游、酒店）"],
-      email: "打开邮件草稿", copy: "复制询价简报", copied: "已复制。", copyFailed: "无法复制。您仍可打开邮件草稿。",
-      draft: "邮件应用将打开草稿，请核对后发送。",
-      pax: (count) => `${count} 人`, days: (count) => `${count} 天`,
-      group: (count) => `已记录 ${count} 人。运营团队会根据行李和行程确认车辆数量与容量。`,
-      fleet: `我们的 B2B 服务专营车龄不到两年的旅游大巴，由 ${operator} 从 ${depot} 运营。`,
-      heathrow: "希思罗 T2–T5 接机请提供航班号、航站楼、乘客及行李数量和最迟接车时间。分批抵达可比较合并发车与分开接送。",
-      europe: "我们规划英国、爱尔兰和欧洲的大巴行程。请提供渡轮或隧道安排、酒店地址及固定到达时间。",
-      hours: "适用的司机工时规则取决于路线和服务类型。请提供完整行程、跨境安排及过夜地点，以便运营团队审核驾驶和休息时间。",
-      guidance: "DVSA 客运车辆指南（英文）",
-      quote: "报价取决于路线、日期、渡轮或隧道、司机住宿、停车及车辆档期。请通过报价简报提交需求。",
-      human: "您可以直接联系我们的希思罗运营团队，也可以使用询价表或点击上方的报价简报提交行程。",
-      contactLabels: ["电话", "邮箱", "询价表"],
-      fallback: [
-        "请告诉我们人数、日期和行程，或询问希思罗接送、车队标准及多日包车服务。",
-        "我暂时没理解这个问题。您可以切换至报价简报，或致电运营团队。"
-      ]
-    }
+  const labels = {
+    welcome: `Hi, my name is Miles. I am your AI assistant. How can I help you today?`,
+    prompt: "Ask about fleet, Heathrow transfers or a group itinerary.",
+    quick: ["Request a Quote", "Our Fleet (< 2 yrs)", "Heathrow Transfers", "Europe Touring", "Drivers’ Hours"],
+    chat: "Chat", rfp: "Quote Brief", build: "Build brief", send: "Send", close: "Close", reset: "Reset",
+    intro: "Review your trade brief before opening your email app. Group size, duration and locations from chat can be pre-filled.",
+    privacy: "Your brief is processed in this browser. You choose whether to send it from your email app.",
+    labels: ["DMC / Company Name", "Trade Email", "Dates / Duration", "Passengers", "Terminals / Itinerary / Pick-up & Drop-off", "Notes (luggage, flights, guide, hotel)"],
+    email: "Open email draft", copy: "Copy brief", copied: "Brief copied.", copyFailed: "Couldn't copy the brief. You can still open an email draft.",
+    draft: "Your email app will open with the brief. Review and send it there.",
+    pax: (count) => `${count} passengers`, days: (count) => `${count} days`,
+    group: (count) => `Group size recorded: ${count}. The operations team will confirm vehicle count and capacity against the luggage and itinerary.`,
+    fleet: `Our B2B coach-only service uses vehicles under two years old, operated by ${operator} from ${depot}.`,
+    heathrow: "For Heathrow Terminals 2–5, share each flight number, terminal, passenger and luggage counts, and the collection deadline. For staggered flights, we can compare one shared departure with separate transfers.",
+    europe: "We plan coach itineraries across the UK, Ireland and Europe. Include crossings, hotel addresses and fixed timings in your brief.",
+    hours: "The applicable drivers’ hours rules depend on the route and type of service. Provide the full itinerary, including transfers, crossings and overnight stops, so operations can review driving, breaks and rest before quoting.",
+    guidance: "DVSA guidance for passenger vehicles",
+    quote: "Trade quotes depend on the itinerary, dates, crossings, driver accommodation, parking and availability. Use Quote Brief to send your requirements.",
+    human: "You can reach our Heathrow operations desk directly, send your outline through the trade quote form or switch to Quote Brief above.",
+    contactLabels: ["Phone", "Email", "Trade quote form"],
+    fallback: [
+      "Share your group size, dates and route, or ask about Heathrow transfers, fleet standards or multi-day touring.",
+      "I didn’t catch that one. Open Quote Brief to send your itinerary or contact our team directly."
+    ]
   };
 
   const locations = [
@@ -321,7 +262,6 @@ function initialiseDesk(root) {
     hours: /\b(?:hours?|drivers?|rest|aetr|dvsa|12.?day|compliance)\b|giờ lái|tài xế|工时|司机|休息/iu
   };
 
-  let lang = "en";
   let view = "chat";
   let opener;
   let userOpened = false;
@@ -329,8 +269,7 @@ function initialiseDesk(root) {
   const manuallyEdited = new Set();
   const messageLog = [];
   let lastFallback;
-  const strings = () => text[lang];
-  const localizedElements = {
+  const labelElements = {
     "chat-tab": "chat", "rfp-tab": "rfp", "build-brief": "build", "desk-send": "send",
     "desk-close": "close", "desk-reset": "reset", "brief-intro": "intro",
     "email-brief": "email", "copy-brief": "copy", "brief-privacy": "privacy"
@@ -347,7 +286,7 @@ function initialiseDesk(root) {
     if (entry.guide) {
       const link = document.createElement("a");
       link.href = driversGuide;
-      link.textContent = strings().guidance;
+      link.textContent = labels.guidance;
       row.append(link);
     }
     if (entry.links?.length) {
@@ -367,12 +306,8 @@ function initialiseDesk(root) {
     log.scrollTop = log.scrollHeight;
   }
 
-  function setLanguage(language) {
-    lang = language;
-    const labels = strings();
-    panel.lang = language;
-    for (const [id, key] of Object.entries(localizedElements)) byId(id).textContent = labels[key];
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.lang === language));
+  function renderChat() {
+    for (const [id, key] of Object.entries(labelElements)) byId(id).textContent = labels[key];
     input.placeholder = labels.prompt;
     fields.forEach((field, index) => {
       root.querySelector(`label[for="${field.id}"]`).textContent = labels.labels[index];
@@ -398,13 +333,13 @@ function initialiseDesk(root) {
   function updateBrief() {
     const { pax, days, routes } = brief;
     const parts = [];
-    if (pax) parts.push(strings().pax(pax));
-    if (days) parts.push(strings().days(days));
+    if (pax) parts.push(labels.pax(pax));
+    if (days) parts.push(labels.days(days));
     if (routes.length) parts.push(routes.join(" · "));
     byId("live-brief").hidden = parts.length === 0;
     byId("brief-summary").textContent = parts.join(" · ");
     if (!manuallyEdited.has("pax")) form.elements.pax.value = pax ?? "";
-    if (!manuallyEdited.has("dates")) form.elements.dates.value = days ? strings().days(days) : "";
+    if (!manuallyEdited.has("dates")) form.elements.dates.value = days ? labels.days(days) : "";
     if (!manuallyEdited.has("route")) form.elements.route.value = routes.join(", ");
   }
 
@@ -422,7 +357,6 @@ function initialiseDesk(root) {
   }
 
   function resolveReply(value, forcedIntent, { hasNewPax, hasNewDays }) {
-    const labels = strings();
     const [phoneLabel, emailLabel, quoteLabel] = labels.contactLabels;
     const phone = { ...phoneLink, label: `${phoneLabel}: ${deskPhone}` };
     if (humanIntent.test(value)) {
@@ -455,7 +389,7 @@ function initialiseDesk(root) {
     lastFallback = lastFallback === prompt ? contactPrompt : prompt;
     return {
       lines: [lastFallback],
-      links: lastFallback === contactPrompt ? (lang === "en" ? [phone, emailLink] : [phone]) : []
+      links: lastFallback === contactPrompt ? [phone, emailLink] : []
     };
   }
 
@@ -506,7 +440,7 @@ function initialiseDesk(root) {
     lastFallback = undefined;
     manuallyEdited.clear();
     form.reset();
-    setLanguage(lang);
+    renderChat();
   }
 
   function buildEmail() {
@@ -517,7 +451,6 @@ function initialiseDesk(root) {
     return ["UK Inbound Ground Transport — B2B Coach Enquiry", "", ...lines].join("\n");
   }
 
-  for (const button of buttons) button.addEventListener("click", () => setLanguage(button.dataset.lang));
   root.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => setView(button.dataset.view, true));
   });
@@ -536,19 +469,19 @@ function initialiseDesk(root) {
   fields.forEach((field) => field.addEventListener("input", () => manuallyEdited.add(field.name)));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    status.textContent = strings().draft;
+    status.textContent = labels.draft;
     window.location.href = `mailto:${deskEmail}?subject=${encodeURIComponent("B2B Coach RFP Brief")}&body=${encodeURIComponent(buildEmail())}`;
   });
   byId("copy-brief").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(buildEmail());
-      status.textContent = strings().copied;
+      status.textContent = labels.copied;
     } catch {
-      status.textContent = strings().copyFailed;
+      status.textContent = labels.copyFailed;
     }
   });
 
-  setLanguage("en");
+  renderChat();
   launcher.hidden = false;
   positionLauncher();
   window.addEventListener("scroll", scheduleLauncherPosition, { passive: true });
