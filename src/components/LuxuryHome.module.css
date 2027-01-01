@@ -160,6 +160,11 @@
   background-color: var(--paper);
 }
 
+.inner :global(.grand-website) :global(.detail-row) > div:only-child {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .inner :global(.grand-website) :global(.guide-card) h3 {
   font-size: clamp(1.625rem, 1.35rem + 1vw, 2rem);
   font-weight: 400;
