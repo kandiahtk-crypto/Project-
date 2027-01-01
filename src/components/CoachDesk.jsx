@@ -97,12 +97,12 @@ const styles = `
     @media (max-height: 32rem) { .panel-header button { min-height: 2rem; } }
 `;
 const markup = `
-  <button type="button" id="desk-launcher" class="btn-primary launcher" aria-expanded="false" aria-controls="desk-panel" hidden>Coach Desk AI</button>
+  <button type="button" id="desk-launcher" class="btn-primary launcher" aria-expanded="false" aria-controls="desk-panel" hidden>Miles</button>
   <div class="backdrop" id="desk-backdrop" aria-hidden="true" hidden></div>
   <aside id="desk-panel" class="panel" role="dialog" aria-labelledby="desk-title" hidden>
     <header class="panel-header">
       <div class="panel-row">
-        <h2 id="desk-title">Coach Desk AI</h2>
+        <h2 id="desk-title">Miles</h2>
         <div>
           <button type="button" id="desk-reset">Reset</button>
           <button type="button" id="desk-close">Close</button>
@@ -114,7 +114,7 @@ const markup = `
           <button type="button" data-lang="vi" aria-pressed="false" aria-label="Tiếng Việt">VI</button>
           <button type="button" data-lang="zh" aria-pressed="false" aria-label="简体中文">ZH</button>
         </div>
-        <div role="group" aria-label="Coach Desk view">
+        <div role="group" aria-label="Miles view">
           <button type="button" id="chat-tab" data-view="chat" aria-controls="desk-chat" aria-pressed="true">Chat</button>
           <button type="button" id="rfp-tab" data-view="rfp" aria-controls="desk-rfp" aria-pressed="false">Quote Brief</button>
         </div>
@@ -128,7 +128,7 @@ const markup = `
       <div id="message-log" class="message-log" role="log" aria-label="Conversation" tabindex="0"></div>
       <div id="quick-replies" class="quick-replies" aria-label="Quick replies"></div>
       <form class="composer" id="desk-composer">
-        <input id="desk-input" type="text" autocomplete="off" maxlength="800" aria-label="Message Coach Desk AI">
+        <input id="desk-input" type="text" autocomplete="off" maxlength="800" aria-label="Message Miles">
         <button type="submit" class="btn-primary" id="desk-send">Send</button>
       </form>
     </div>
@@ -185,6 +185,36 @@ function initialiseDesk(root) {
   const panel = byId("desk-panel");
   const backdrop = byId("desk-backdrop");
   const launcher = byId("desk-launcher");
+  const heroActions = document.querySelector('main [aria-labelledby="headline"] a[href="#services"]')?.parentElement;
+  const mobile = window.matchMedia("(max-width: 767px)");
+  let launcherOffset = 0;
+  let launcherFrame = 0;
+
+  function positionLauncher() {
+    launcherFrame = 0;
+    if (launcher.hidden) return;
+
+    let offset = 0;
+    if (mobile.matches && heroActions) {
+      const actions = heroActions.getBoundingClientRect();
+      const button = launcher.getBoundingClientRect();
+      const top = button.top + launcherOffset;
+      const bottom = button.bottom + launcherOffset;
+      const gap = 12;
+      if (actions.right > button.left && actions.left < button.right &&
+          top < actions.bottom + gap && bottom > actions.top - gap) {
+        offset = Math.ceil(bottom - actions.top + gap);
+      }
+    }
+    if (offset !== launcherOffset) {
+      launcherOffset = offset;
+      launcher.style.transform = offset ? `translateY(-${offset}px)` : "";
+    }
+  }
+
+  function scheduleLauncherPosition() {
+    if (!launcherFrame) launcherFrame = window.requestAnimationFrame(positionLauncher);
+  }
   const chat = byId("desk-chat");
   const log = byId("message-log");
   const input = byId("desk-input");
@@ -194,7 +224,7 @@ function initialiseDesk(root) {
 
   const text = {
     en: {
-      welcome: `Welcome to Coach Desk AI for ${organisation}, operated by ${operator}. Our coach-only service uses vehicles under two years old from ${depot}, near Heathrow.`,
+      welcome: `Hi, my name is Miles. I am your AI assistant. How can I help you today?`,
       prompt: "Ask about fleet, Heathrow transfers or a group itinerary.",
       quick: ["Request a Quote", "Our Fleet (< 2 yrs)", "Heathrow Transfers", "Europe Touring", "Drivers’ Hours"],
       chat: "Chat", rfp: "Quote Brief", build: "Build brief", send: "Send", close: "Close", reset: "Reset",
@@ -219,7 +249,7 @@ function initialiseDesk(root) {
       ]
     },
     vi: {
-      welcome: `Chào mừng đến với Coach Desk AI của ${organisation}, do ${operator} điều hành. Dịch vụ chỉ sử dụng xe khách dưới 2 năm tuổi, xuất phát từ ${depot}, gần Heathrow.`,
+      welcome: `Chào mừng đến với Miles của ${organisation}, do ${operator} điều hành. Dịch vụ chỉ sử dụng xe khách dưới 2 năm tuổi, xuất phát từ ${depot}, gần Heathrow.`,
       prompt: "Hỏi về đội xe, đón Heathrow hoặc lịch trình đoàn.",
       quick: ["Yêu cầu báo giá", "Đội xe (< 2 năm)", "Đón sân bay Heathrow", "Tour Châu Âu", "Quy định giờ lái"],
       chat: "Trò chuyện", rfp: "Phiếu báo giá", build: "Tạo RFP", send: "Gửi", close: "Đóng", reset: "Đặt lại",
@@ -244,7 +274,7 @@ function initialiseDesk(root) {
       ]
     },
     zh: {
-      welcome: `欢迎使用 ${organisation} 的 Coach Desk AI，由 ${operator} 运营。我们专营车龄不到两年的旅游大巴，基地位于希思罗机场附近的 ${depot}。`,
+      welcome: `欢迎使用 ${organisation} 的 Miles，由 ${operator} 运营。我们专营车龄不到两年的旅游大巴，基地位于希思罗机场附近的 ${depot}。`,
       prompt: "咨询车队、希思罗接送或团队行程。",
       quick: ["获取报价", "车队标准（不到2年）", "希思罗接送机", "欧洲包车行程", "司机工时规定"],
       chat: "在线咨询", rfp: "报价简报", build: "生成询价单", send: "发送", close: "关闭", reset: "重置",
@@ -465,6 +495,7 @@ function initialiseDesk(root) {
     backdrop.hidden = true;
     launcher.hidden = false;
     launcher.setAttribute("aria-expanded", "false");
+    positionLauncher();
     if (root.activeElement == null || panel.contains(root.activeElement)) (opener || launcher).focus();
     opener = undefined;
   }
@@ -519,6 +550,10 @@ function initialiseDesk(root) {
 
   setLanguage("en");
   launcher.hidden = false;
+  positionLauncher();
+  window.addEventListener("scroll", scheduleLauncherPosition, { passive: true });
+  window.addEventListener("resize", scheduleLauncherPosition);
+  window.visualViewport?.addEventListener("resize", scheduleLauncherPosition);
   const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let autoOpenTimer;
@@ -536,6 +571,10 @@ function initialiseDesk(root) {
   }
   return () => {
     window.clearTimeout(autoOpenTimer);
+    window.cancelAnimationFrame(launcherFrame);
+    window.removeEventListener("scroll", scheduleLauncherPosition);
+    window.removeEventListener("resize", scheduleLauncherPosition);
+    window.visualViewport?.removeEventListener("resize", scheduleLauncherPosition);
     document.removeEventListener("keydown", closeOnEscape);
     root.replaceChildren();
   };
