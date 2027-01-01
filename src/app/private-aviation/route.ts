@@ -4,7 +4,7 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://www.ukinboundgroundtransport.com/private-aviation/">
-<meta name="description" content="B2B private aviation coach and crew transfers at Heathrow, Gatwick, Luton, Stansted and London City. Trade enquiries for flight handlers, brokers and operators.">
+<meta name="description" content="B2B private aviation coach and crew transfers at Heathrow, Gatwick, Luton, Stansted, London City, Farnborough and London Biggin Hill. Trade enquiries for flight handlers, brokers and operators.">
 <title>Private Aviation Coach &amp; Crew Transfers | UK Inbound Ground Transport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,12 +88,12 @@ footer .wrap{padding:2rem 0}
 <main id="top">
 <section><div class="wrap">
 <div class="hero-copy"><p class="kicker">Independent UK &amp; European Coach Partner</p>
-<h1>Discreet coach &amp; crew transport across five London private aviation airports.</h1>
-<p class="intro">Executive coach and mini-coach transfers at <strong>Heathrow, Gatwick, Luton, Stansted and London City</strong> for flight crews, sports and entertainment charters, corporate delegations and diversion enquiries.</p>
+<h1>Discreet coach &amp; crew transport across seven private aviation airports in and around London.</h1>
+<p class="intro">Executive coach and mini-coach transfers at <strong>Heathrow, Gatwick, Luton, Stansted, London City, Farnborough and London Biggin Hill</strong> for flight crews, sports and entertainment charters, corporate delegations and diversion enquiries.</p>
 <div class="actions"><a class="button" href="#enquiry">Build Dispatch Brief</a><button type="button" class="secondary" id="open-sheet">Open Printable Spec Sheet</button></div></div>
 <div class="trust">
 <article class="card"><h3>Flight References</h3><p>Share timing updates, tail numbers or operator references.</p></article>
-<article class="card"><h3>Five Airports</h3><p>Confirm the handler and exact pickup point for each movement.</p></article>
+<article class="card"><h3>Seven Airports</h3><p>Confirm the handler and exact pickup point for each movement.</p></article>
 <article class="card"><h3>Coach &amp; Mini-Coach</h3><p>Vehicle options based on passengers, luggage and kit.</p></article>
 <article class="card"><h3>UK &amp; Europe</h3><p>Onward routes on request from our Heathrow and Feltham base.</p></article>
 </div>
@@ -178,7 +178,9 @@ const airports = [
   ['LGW', 'London Gatwick', 'Transfers from the agreed private aviation meeting point to hotels, London or onward destinations.'],
   ['LTN', 'London Luton', 'Crew and charter group transfers. Include the handling agent and terminal when you enquire.'],
   ['STN', 'London Stansted', 'Coach movements for charter groups, crew rotations and diversion enquiries.'],
-  ['LCY', 'London City', 'Crew and executive group transfers to Canary Wharf, the City and onward destinations.']
+  ['LCY', 'London City', 'Crew and executive group transfers to Canary Wharf, the City and onward destinations.'],
+  ['FAB', 'Farnborough Airport', 'Crew and charter coach transfers to London, Hampshire and onward destinations. Confirm the landside meeting point with the handling desk.'],
+  ['BQH', 'London Biggin Hill', 'Crew and charter coach transfers to London, Kent and onward destinations. Include the name of your handling agent and the agreed landside pickup point.']
 ];
 const find = id => document.getElementById(id);
 const form = find('enquiry-form');
