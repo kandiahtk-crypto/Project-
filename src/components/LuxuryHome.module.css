@@ -166,6 +166,27 @@
   line-height: 1.18;
 }
 
+.inner :global(.grand-website) :global(.article-body) h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.18;
+}
+
+.inner :global(.grand-website) :global(.article-body) :is(p:not(:global(.standfirst)), li) {
+  color: var(--ink);
+  font-size: clamp(1rem, .94rem + .25vw, 1.125rem);
+  line-height: 1.65;
+}
+
+@media (max-width: 620px) {
+  body:has(.inner :global(.grand-website) :global(.article-body)) > :global(ukigt-quote-assistant) {
+    --ukigt-launcher-position: static;
+    display: flex;
+    justify-content: flex-end;
+    padding: .875rem 1rem max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
 .inner :global(.grand-website) :global(.button):not(:global(.secondary)) {
   background: var(--forest);
   color: var(--paper);
